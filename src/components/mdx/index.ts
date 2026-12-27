@@ -12,6 +12,7 @@ import ImageOnClick from './ImageOnClick.astro';
 import LevelsScene from './LevelsScene.astro';
 import Slide from './Slide.astro';
 import Slides from './Slides.astro';
+import StackVariables from './StackVariables.astro';
 import Step from './Step.astro';
 import Stepper from './Stepper.astro';
 import SwitchScene from './SwitchScene.astro';
@@ -37,6 +38,7 @@ export const components = {
   LevelsScene,
   Slide,
   Slides,
+  StackVariables,
   Step,
   Stepper,
   SwitchScene,

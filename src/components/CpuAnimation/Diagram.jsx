@@ -21,7 +21,7 @@ function toKeyframes(points) {
   }));
 }
 
-function Parcel({points, value, duration}) {
+export function Parcel({points, value, duration}) {
   const ref = useRef(null);
 
   useIsomorphicLayoutEffect(() => {
@@ -45,7 +45,7 @@ function Parcel({points, value, duration}) {
 }
 
 // A key faz o texto novo entrar com um fade curto sempre que o valor muda.
-function Value({children, className, ...props}) {
+export function Value({children, className, ...props}) {
   return (
     <text key={children} className={clsx(styles.value, className)} {...props}>
       {children}

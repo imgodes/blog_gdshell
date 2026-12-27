@@ -51,7 +51,7 @@ Pela lógica da stack, o seguinte aconteceria.
 2. Esse valor vai para o topo da pilha, no endereço `0x0008`.
 3. Ao encontrar a segunda definição, `ano = 2026`, a pilha precisa crescer para o endereço `0x0004`, que passa a ser o novo topo, onde será armazenado o valor `2026`.
 
-![alt](./img/Kooha-2026-06-06-15-53-12.gif)
+<StackVariables />
 
 A memória stack é limitada, e alocar muitos valores nela resulta em uma falha conhecida como *stack overflow*.
 
@@ -78,12 +78,16 @@ dados = malloc(512);
 ```
 
 ```mermaid
-flowchart LR
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart TB
     subgraph Stack
-        P["dados (ponteiro)\n0xFFE0"]
+        P["`**dados (ponteiro)**
+        endereço: 0x7fffffffd570
+        valor: **0x5555555592a0**`"]
     end
     subgraph Heap
-        H["512 bytes alocados\n0x404420"]
+        H["`**512 bytes alocados**
+        endereço: **0x5555555592a0**`"]
     end
     P -->|aponta para| H
 ```

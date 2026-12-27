@@ -1,6 +1,6 @@
 import React, {useEffect, useId, useState} from 'react';
 import clsx from 'clsx';
-import Diagram from './Diagram';
+import CpuDiagram from './Diagram';
 import styles from './styles.module.css';
 
 const prefersReducedMotion = () =>
@@ -12,10 +12,11 @@ const prefersReducedMotion = () =>
  *   stages: viagens em sequência, {trips, view, active}. Enquanto uma etapa acontece o diagrama
  *   mostra o view dela ou, se não houver, o quadro anterior.
  *
+ * Diagram é o desenho, que recebe o layout e as props de diagram. O padrão é a CPU.
  * choice é a opção que o leitor pode trocar: {legend, options, value, onChange, stepAfterChange}.
  */
 export default function Player({
-  label, frames, phases, choice, wide, narrow, diagram, stageMs = 900, readingMs = 4200,
+  label, frames, phases, choice, wide, narrow, Diagram = CpuDiagram, diagram, stageMs = 900, readingMs = 4200,
 }) {
   const id = useId();
   const [{step, stage}, setPosition] = useState({step: 0, stage: null});

@@ -18,7 +18,7 @@
    FASES
 ===================== */
 
-.phases {
+.root ol.phases {
   display: flex;
   flex-wrap: wrap;
   gap: 0.4rem 1.5rem;
@@ -27,7 +27,7 @@
   list-style: none;
 }
 
-.phase {
+.root li.phase {
   margin: 0;
   padding-bottom: 0.15rem;
   border-bottom: 2px solid transparent;
@@ -36,7 +36,7 @@
   transition: color 200ms ease, border-color 200ms ease;
 }
 
-.phaseActive {
+.root li.phaseActive {
   color: var(--cpu-accent);
   border-bottom-color: var(--cpu-accent);
 }
@@ -141,7 +141,7 @@
    LEGENDA E CONTROLES
 ===================== */
 
-.root .caption {
+.root p.caption {
   min-height: 3.4em; /* duas linhas, para os controles não pularem */
   margin: 1.25rem 0 1rem;
   font-family: var(--font-body);
@@ -256,7 +256,7 @@
     max-width: 420px;
   }
 
-  .root .caption {
+  .root p.caption {
     min-height: 6.8em; /* quatro linhas */
   }
 }
