@@ -27,7 +27,7 @@ double areaOfCircle(double radius)
 }
 ```
 
-O `double` no início indica que a função retorna um número de ponto flutuante. Em seguida temos o nome da função, `areaOfCircle`, e o parâmetro de entrada `radius`, também do tipo `double`. O corpo da função declara uma variável local `area`, calcula o resultado e o retorna ao chamador. Vale observar que `area` é uma variável local, portanto seu escopo está limitado à função, ela não pode ser acessada de fora e é descartada quando a função retorna.
+O `double` no início indica que a função retorna um número de ponto flutuante. Em seguida temos o nome da função, `areaOfCircle`, e o parâmetro de entrada `radius`, também do tipo `double`. O corpo da função declara uma variável local `area`, calcula o resultado e o retorna ao chamador. Vale observar que `area` é uma variável local, portanto seu escopo está limitado à função, ela não pode ser acessada de fora e é descartada quando a função retorna. Lembra da [pilha de tarefas](/docs/fundamentos/computerscience/altonivel/stackeheap)? `area` fica guardada no frame de `areaOfCircle`, que sai do topo da stack quando a função retorna.
 
 O equivalente em Python:
 

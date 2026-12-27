@@ -26,7 +26,11 @@ Ao finalizar, ele percebe que a tarefa que está no topo da pilha agora não tem
 
 Percebe o padrão? A última folha que entrou na pilha foi a primeira a sair. Isso é o que significa LIFO, *last-in first-out*, e é o princípio que governa a stack. Cada folha que ele empilha é o que chamamos de *frame* na stack. Uma subtarefa sempre precisa terminar antes que a tarefa que a chamou possa continuar.
 
-Vamos sair um pouco da metáfora e voltar aos computadores. Cada frame da stack possui um endereço de memória atribuído, e a stack sempre começa nos endereços mais altos da memória disponível. `A`, o primeiro frame adicionado, recebeu o endereço `0xFFF8`, que fica no final da memória. Quando `B` foi adicionado, recebeu o endereço `0xFFF4`, menor que o de `A`. Quando `C` foi adicionado, recebeu `0xFFF0`, menor ainda.
+Vamos sair um pouco da metáfora e voltar aos computadores. Em um programa, o que seria uma tarefa? É uma função, um bloco de código com nome, que pode ser chamado por outras partes do programa. Vamos falar delas com calma no capítulo [Funções](/docs/fundamentos/computerscience/altonivel/funcoes), mas você já usou algumas, como `main` e `printf`. Quando `main` chama `printf`, acontece o mesmo que na troca do pneu: `main` para onde está, `printf` faz o seu trabalho, e só então `main` continua.
+
+A cada chamada, um novo frame vai para o topo da pilha. Ele guarda as variáveis daquela função e também a anotação de onde a função anterior parou, para o programa saber para onde voltar. Ou seja, **cada chamada de função tem o seu próprio frame**, e dentro dele podem ser armazenadas as variáveis.
+
+Cada frame da stack possui um endereço de memória atribuído, e a stack sempre começa nos endereços mais altos da memória disponível. `A`, o primeiro frame adicionado, recebeu o endereço `0xFFF8`, que fica no final da memória. Quando `B` foi adicionado, recebeu o endereço `0xFFF4`, menor que o de `A`. Quando `C` foi adicionado, recebeu `0xFFF0`, menor ainda.
 
 | Frame adicionado | Endereço |
 | ----------------- | -------- |
@@ -34,24 +38,26 @@ Vamos sair um pouco da metáfora e voltar aos computadores. Cada frame da stack 
 | B | `0xFFF4` |
 | C | `0xFFF0` |
 
-Observe que cada novo frame ocupa um endereço menor que o anterior, ou seja, a stack cresce em direção aos endereços baixos, e é por isso que dizemos que a stack cresce para baixo.
+Observe que cada novo frame ocupa um endereço menor que o anterior, ou seja, a stack cresce em direção aos endereços baixos, e é por isso que dizemos que a stack cresce para baixo. Para simplificar, aqui cada frame ocupa só 4 bytes. Na verdade, o tamanho depende do que a função precisa guardar.
 
 O endereço de memória do valor que está no topo da stack é armazenado em um registrador do processador chamado ponteiro de pilha, ou *stack pointer*. Quando um valor é adicionado ao topo da pilha, o ponteiro de pilha é ajustado para apontar para esse novo topo, aumentando o tamanho da pilha para acomodar o novo valor. Quando uma tarefa é concluída e removida do topo, o ponteiro volta a apontar para a próxima tarefa abaixo dela, como aconteceu quando a tarefa C foi concluída e o ponteiro passou a apontar para a tarefa B.
 
-Podemos usar um exemplo com variáveis, pois além de dar rastreabilidade do programa, a stack também pode ser um local para armazenar variáveis locais. Imagine que foram definidas as seguintes variáveis:
+Agora vamos olhar dentro de um frame. Além de dar rastreabilidade do programa, a stack também é o lugar das variáveis locais, que são as criadas dentro de uma função. Imagine que `main` definiu as seguintes variáveis:
 
 ```c
 int pontos = 27;
 int ano = 2026;
 ```
 
-Pela lógica da stack, o seguinte aconteceria.
+Vamos guardar uma variável por vez, para acompanhar cada passo.
 
 1. O programa define que o valor `27` deve ser armazenado.
 2. Esse valor vai para o topo da pilha, no endereço `0x0008`.
 3. Ao encontrar a segunda definição, `ano = 2026`, a pilha precisa crescer para o endereço `0x0004`, que passa a ser o novo topo, onde será armazenado o valor `2026`.
 
 <StackVariables />
+
+O compilador já sabe de quanto espaço a função precisa e reserva tudo de uma vez, quando ela é chamada. Você vai ver uma pista disso no projeto do fim do capítulo.
 
 A memória stack é limitada, e alocar muitos valores nela resulta em uma falha conhecida como *stack overflow*.
 
@@ -92,7 +98,7 @@ flowchart TB
     P -->|aponta para| H
 ```
 
-O ponteiro `dados` mora na stack, mas o endereço que ele guarda aponta para um bloco de memória que vive na heap.
+O ponteiro `dados` fica armazenado na stack, mas o endereço que ele guarda aponta para um bloco de memória que está na heap.
 
 ## Projeto: Stack ou Heap
 

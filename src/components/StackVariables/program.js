@@ -38,7 +38,7 @@ function growCaption(name, slot) {
 
 function storeCaption(name, value, slot, previous) {
   const address = ADDRESSES[slot];
-  if (slot === 0) return `O valor ${value} é guardado em ${address}. É ali que mora a variável ${name}.`;
+  if (slot === 0) return `O valor ${value} é guardado em ${address}. É ali que fica a variável ${name}.`;
   if (slot === 1) return `O valor ${value} é guardado no novo topo, em ${address}. O ${previous} continua no lugar dele, logo abaixo.`;
   return `O valor ${value} é guardado em ${address}. A pilha está cheia.`;
 }
