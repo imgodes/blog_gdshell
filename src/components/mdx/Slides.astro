@@ -1,0 +1,9 @@
+---
+import Slides from '../Slides';
+
+interface Props {
+  label: string;
+}
+---
+
+<Slides client:load label={Astro.props.label}><slot /></Slides>

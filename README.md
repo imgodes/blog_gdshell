@@ -48,9 +48,28 @@ O `index.md` é a página da pasta, e a lista de subpáginas aparece nela sozinh
 | Imagem | `![descrição](./img/foto.png)` ao lado do arquivo, ou `/img/foto.png` em `src/assets/img` |
 
 **`.md` ou `.mdx`?** Use `.md` para tudo. Só renomeie para `.mdx` quando usar componentes:
-`<Tabs>`, `<Stepper>`, `<Columns>`, `<Card>`, `<Timeline>`, `<Figure>`, `<ImageOnClick>`, `<CpuCycle>`, `<CpuFactorial>`.
+`<Tabs>`, `<Stepper>`, `<Columns>`, `<Card>`, `<Timeline>`, `<Figure>`, `<ImageOnClick>`, `<Slides>`, `<Slide>`,
+`<CpuCycle>`, `<CpuFactorial>` e as cenas do fio (`<ConventionScene>`, `<LevelsScene>`, `<SwitchScene>`, `<VoltageScene>`).
 Não precisa importar nada, e o build avisa se você esquecer de renomear.
-Exemplos de todos em `docs/fundamentos/featuresmd` (visíveis no `npm run dev`).
+Exemplos em `docs/fundamentos/featuresmd` (visíveis no `npm run dev`).
+
+Slides no meio do texto, com Markdown normal e linhas em branco em volta. O exemplo completo está em
+`docs/fundamentos/computerscience/01-introducao/02-computadores.mdx`:
+
+```mdx
+<Slides label="Do que tratam os slides">
+<Slide title="Primeiro">
+
+Texto do slide.
+
+</Slide>
+<Slide title="Segundo">
+
+Mais texto.
+
+</Slide>
+</Slides>
+```
 
 ## Desenhos
 

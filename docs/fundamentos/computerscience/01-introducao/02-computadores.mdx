@@ -4,8 +4,6 @@ sidebar_position: 2
 ---
 
 import transistorImg from './img/transistor_pic.jpg';
-import Tabs from '@theme/Tabs';
-import TabItem from '@theme/TabItem';
 
 #  Computadores
 
@@ -86,34 +84,67 @@ Por convenção, escolhe-se interpretar um desses estados como 0 e o outro como 
   O papel do transistor não é “criar” números, mas garantir que o circuito permaneça firmemente em um estado ou no outro, evitando valores intermediários que poderiam causar erros.
 </details>
 
+<Slides label="Do sinal elétrico ao 0 e 1">
+<Slide title="Transistores não trabalham com números">
+
 Os transistores, portanto, não trabalham com números. Eles apenas mantêm estados elétricos estáveis. O significado desses estados, 0 ou 1, é uma abstração criada para que computadores possam armazenar e processar informações.
 
-Criei alguns desenhos para garantir que estamos alinhados quanto ao entendimento de eletricidade e sinais digitais. Então vamos revisar aos poucos.
+<ConventionScene />
 
-As abas abaixo começam no nível 2 de abstração e vão até o nível 0 que seria o mais próximo do que acontece na realidade. Conforme diminuir o nível de abstração você estará mais perto de entender como a transformação de sinais elétricos se tornam 0 e 1!
+</Slide>
+<Slide title="Três níveis de abstração">
 
-<Tabs>
-  <TabItem value="abstract2" label="Nível 2" default>
-    O jeito mais simples de representar informações usando fios e eletricidade é trabalhar com dois estados distintos: ligado e desligado, definidos pela presença ou ausência de corrente elétrica:
-    ![LigadoDesligado](./img/LigadoDesligado.svg)
-  </TabItem>
-  <TabItem value="abstract1" label="Nível 1">
-    Fazemos uma escolha abstrata ao criar um transistor, onde decidimos que o estado ligado será interpretado como 1, e o estado desligado como 0. Observe que a presença de corrente significa 1 e ausência significa 0.
-    ![ZeroUm](./img/ZeroUm.svg)
-  </TabItem>
-  <TabItem value="abstract0" label="Nível 0">
-    Se você entendeu os níveis anteriores isso é ótimo, está no caminho certo! Entretanto as duas explicações foram apenas uma forma de tornar o conteúdo mais acessível. Espero não te decepcionar com isso, mas a realidade é que não existe exatamente "ligado" ou "desligado" essa é apenas uma forma de abstrair e simplificar.
+Criei algumas animações para garantir que estamos alinhados quanto ao entendimento de eletricidade e sinais digitais. Então vamos revisar aos poucos.
 
-    Podem haver diferentes voltagens fluindo até chegar ao transistor, essa variação não agrada muito aos computadores, é necessário portanto saber exatamente qual quantidade vai representar "1" e "0".
+Os próximos slides começam no nível 2 de abstração e vão até o nível 0 que seria o mais próximo do que acontece na realidade. Conforme diminuir o nível de abstração você estará mais perto de entender como a transformação de sinais elétricos se tornam 0 e 1!
 
-    Em 1947, foi inventado o transistor por engenheiros que definiram que um transistor deve estar ligado quando receber uma determinada quantidade de eletricidade, do contrário, se manterá desligado. 
-    
-    Legal, mas qual a quantidade de eletricidade é suficiente então? Bem, os transistores são configurados pelos engenheiros de forma que, se por exemplo, o limiar que for definido é de 4.5 volts, então qualquer voltagem igual ou maior que 4.5V ligará o transistor. E qualquer voltagem inferior, o transistor permanece desligado.
+<LevelsScene />
 
-    ![EstadoEVoltagem](./img/EstadoEVoltagem.svg)
+</Slide>
+<Slide title="Nível 2: ligado e desligado">
 
-  </TabItem>
-</Tabs>
+O jeito mais simples de representar informações usando fios e eletricidade é trabalhar com dois estados distintos: ligado e desligado, definidos pela presença ou ausência de corrente elétrica.
+
+<SwitchScene
+  yes="ligado"
+  no="desligado"
+  captionOn="Tem corrente passando pelo fio, então ele está ligado."
+  captionOff="Nada passa pelo fio. Use o interruptor para ligar a corrente."
+/>
+
+</Slide>
+<Slide title="Nível 1: 1 e 0">
+
+Fazemos uma escolha abstrata ao criar um transistor, onde decidimos que o estado ligado será interpretado como 1, e o estado desligado como 0. Observe que a presença de corrente significa 1 e ausência significa 0.
+
+<SwitchScene
+  large
+  yes="1"
+  no="0"
+  captionOn="É o mesmo fio de antes. Só trocamos a palavra ligado pelo símbolo 1."
+  captionOff="É o mesmo fio de antes. Só trocamos a palavra desligado pelo símbolo 0."
+/>
+
+</Slide>
+<Slide title="Nível 0: não existe ligado ou desligado">
+
+Se você entendeu os níveis anteriores isso é ótimo, está no caminho certo! Entretanto as duas explicações foram apenas uma forma de tornar o conteúdo mais acessível. Espero não te decepcionar com isso, mas a realidade é que não existe exatamente "ligado" ou "desligado" essa é apenas uma forma de abstrair e simplificar.
+
+Podem haver diferentes voltagens fluindo até chegar ao transistor, essa variação não agrada muito aos computadores, é necessário portanto saber exatamente qual quantidade vai representar "1" e "0".
+
+<VoltageScene />
+
+</Slide>
+<Slide title="Nível 0: o limiar decide">
+
+Em 1947, foi inventado o transistor por engenheiros que definiram que um transistor deve estar ligado quando receber uma determinada quantidade de eletricidade, do contrário, se manterá desligado.
+
+Legal, mas qual a quantidade de eletricidade é suficiente então? Bem, os transistores são configurados pelos engenheiros de forma que, se por exemplo, o limiar que for definido é de 4.5 volts, então qualquer voltagem igual ou maior que 4.5V ligará o transistor. E qualquer voltagem inferior, o transistor permanece desligado.
+
+<VoltageScene threshold={4.5} />
+
+</Slide>
+</Slides>
 
 :::tip
 Lembrando que se aprofundar nos níveis de abstração é uma opção sua, decida com cuidado o quão comprometido e interessado está em entender esse conteúdo. Não existe problema nenhum em parar nos níveis mais altos, muito menos em tentar os mais baixos.

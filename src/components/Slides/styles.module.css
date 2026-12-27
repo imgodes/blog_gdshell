@@ -1,0 +1,159 @@
+.root {
+  margin: 2.5rem 0;
+  border: 1px solid var(--s-line);
+  border-radius: 10px;
+  background: var(--s-raised);
+  color: var(--s-ink);
+  overflow: clip; /* hidden impediria a barra de grudar no pé da tela */
+}
+
+.track {
+  display: flex;
+  overflow: auto hidden;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+}
+
+.track::-webkit-scrollbar {
+  display: none;
+}
+
+.slide {
+  display: flex;
+  flex: 0 0 100%;
+  flex-direction: column;
+  box-sizing: border-box;
+  min-width: 0;
+  padding: 1.75rem 2rem 1.5rem;
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
+}
+
+.slide h4.title {
+  margin: 0 0 0.75rem;
+  font-size: 1.2rem;
+  line-height: 1.35;
+}
+
+.bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.75rem 1rem;
+  border-top: 1px solid var(--s-line);
+  background: var(--s-raised);
+  font-family: var(--s-ui);
+}
+
+.button {
+  padding: 0.5rem 0.9rem;
+  border: 1px solid var(--s-line);
+  border-radius: 6px;
+  background: transparent;
+  font: inherit;
+  font-size: 0.9rem;
+  line-height: 1.4;
+  color: var(--s-ink);
+  cursor: pointer;
+  transition: transform 160ms var(--s-ease-out), border-color 160ms ease;
+}
+
+.primary {
+  border-color: var(--s-accent);
+  background: var(--s-accent);
+  color: var(--s-paper);
+}
+
+.button:active:not([aria-disabled='true']) {
+  transform: scale(0.97);
+}
+
+.button[aria-disabled='true'] {
+  opacity: 0.45;
+  cursor: default;
+}
+
+/* Um traço por slide, com área de clique maior que o desenho */
+.markers {
+  display: flex;
+  flex: 1;
+  justify-content: center;
+  min-width: 0;
+  min-height: 1.75rem;
+}
+
+.marker {
+  position: relative;
+  flex: 0 1 2.25rem;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.marker::before {
+  content: '';
+  position: absolute;
+  inset: calc(50% - 2px) 3px auto;
+  height: 4px;
+  border-radius: 2px;
+  background: var(--s-line);
+  transition: background-color 200ms ease;
+}
+
+.marker[aria-current]::before {
+  background: var(--s-accent);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not([aria-disabled='true']) {
+    border-color: var(--s-accent);
+  }
+
+  .marker:hover:not([aria-current])::before {
+    background: var(--s-muted);
+  }
+}
+
+.button:focus-visible,
+.marker:focus-visible {
+  outline: 2px solid var(--s-accent);
+  outline-offset: 2px;
+}
+
+.track:focus-visible {
+  outline: 2px solid var(--s-accent);
+  outline-offset: -3px;
+}
+
+@media (max-width: 600px) {
+  .track {
+    height: var(--slide-height, auto);
+    transition: height 250ms var(--s-ease-out);
+  }
+
+  .slide {
+    align-self: flex-start;
+    padding: 1.25rem 1.1rem 1.25rem;
+  }
+
+  .bar {
+    gap: 0.5rem;
+    padding: 0.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .track {
+    transition: none;
+  }
+
+  .button:active:not([aria-disabled='true']) {
+    transform: none;
+  }
+}

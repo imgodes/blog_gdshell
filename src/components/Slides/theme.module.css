@@ -1,0 +1,13 @@
+/* Cores e fontes do site, com nomes curtos para o quadro e as cenas. */
+.theme {
+  --s-ink: var(--ink);
+  --s-muted: var(--muted);
+  --s-line: var(--line);
+  --s-paper: var(--paper);
+  --s-raised: var(--raised);
+  --s-accent: var(--accent);
+  --s-accent-soft: var(--accent-soft);
+  --s-ui: var(--font-ui);
+  --s-mono: var(--font-mono);
+  --s-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}

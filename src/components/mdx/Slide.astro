@@ -1,0 +1,13 @@
+---
+import styles from '../Slides/styles.module.css';
+
+interface Props {
+  title: string;
+}
+const { title } = Astro.props;
+---
+
+<section class={styles.slide} data-slide={title}>
+  <h4 class={styles.title}>{title}</h4>
+  <slot />
+</section>
