@@ -102,7 +102,7 @@ export default function Diagram({
   };
 
   return (
-    <svg className={clsx(styles.diagram, className)} viewBox={`0 0 ${viewBox.join(' ')}`} aria-hidden="true">
+    <svg className={clsx(styles.diagram, styles.cpuDiagram, className)} viewBox={`0 0 ${viewBox.join(' ')}`} aria-hidden="true">
       <rect className={styles.cpu} x={cpu.x} y={cpu.y} width={cpu.width} height={cpu.height} rx={10} />
       <text className={styles.title} x={control.x} y={cpu.y + 23}>CPU</text>
       <text className={styles.title} x={registers.x} y={registers.y - 12}>registradores</text>

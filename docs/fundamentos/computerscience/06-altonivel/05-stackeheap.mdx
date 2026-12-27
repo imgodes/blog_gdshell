@@ -96,6 +96,21 @@ flowchart TB
 
 O ponteiro `dados` fica armazenado na stack, mas o endereço que ele guarda aponta para um bloco de memória que está na heap.
 
+E quando não precisamos mais dessa memória? Em C, quem devolve o bloco é você, com a função `free`, o par do `malloc`:
+
+```c
+// Devolve os 512 bytes para a heap
+free(dados);
+```
+
+O `free` recebe o endereço do bloco e libera aquele espaço para ser usado de novo. A variável `dados` continua na stack e ainda guarda o mesmo endereço, só que ele não vale mais. Usar um endereço depois do `free` é um erro famoso, conhecido como *use after free*, e já causou muita falha de segurança por aí.
+
+E se você esquecer do `free`? Lembre que `dados` é uma variável local, então ela sai da stack quando a função termina. O bloco na heap não sai junto. Ele continua ocupado, e se ninguém mais souber o endereço dele, não há como liberá-lo. Esse é o vazamento de memória de que falamos. Quando o programa termina, o sistema operacional recolhe tudo, mas um programa que passa meses rodando, como um servidor, pode ocupar a memória aos poucos até ela acabar.
+
+Existe outro jeito de perder um endereço, que é guardar outro por cima dele. Acompanhe primeiro com o `free`, e depois escolha "não" para comparar.
+
+<HeapBlocks />
+
 ## Projeto: Stack ou Heap
 
 Para conseguir cumprir este exercício é necessário ter feito o projeto de examinar variáveis do capítulo anterior. Neste projeto vamos examinar nossa memória, verificando se as variáveis estão sendo armazenadas na memória stack ou heap durante a execução do programa.
@@ -116,6 +131,7 @@ int main() {
 
 	raise(SIGINT);
 
+	free(dados);
 	return 0;
 }
 ```
@@ -133,13 +149,15 @@ Dentro do GDB, rode o programa com `run`. Ele vai pausar automaticamente ao cheg
 info proc mappings
 ```
 
-A saída vai mostrar o mapa completo de memória do processo. Procure as linhas marcadas com `[heap]` e `[stack]`:
+A saída vai mostrar o mapa completo de memória do processo, que é como chamamos um programa em execução. Procure as linhas marcadas com `[heap]` e `[stack]`:
 
 ```
     Start Addr           End Addr       Size     Offset  Perms  objfile
 0x555555559000     0x55555557a000    0x21000        0x0  rw-p   [heap]
 0x7ffffffdd000     0x7ffffffff000    0x22000        0x0  rw-p   [stack]
 ```
+
+Repare no tamanho desses números. O endereço `0x7ffffffff000` fica perto dos 128 TB, e imagino que seu computador não tenha tudo isso de memória. Acontece que o sistema operacional entrega a cada programa um espaço de endereços só dele, chamado de memória virtual, e se encarrega de ligar esses endereços aos da memória física. Por enquanto, basta saber que o endereço que o programa vê não é a posição real na memória do computador.
 
 Agora compare com os endereços que o programa imprimiu:
 
@@ -154,5 +172,7 @@ dados tem o valor 0x5555555592a0 e está armazenada no endereço 0x7fffffffd570
 Agora observe uma coisa curiosa. `pontos` foi declarada primeiro, mas ficou no endereço menor (`0x7fffffffd568`), enquanto `ano` ficou no maior (`0x7fffffffd56c`). Mas a pilha não crescia para baixo? Cresce, só que a cada chamada de função. O espaço para as variáveis de uma mesma função é reservado de uma vez, e quem escolhe a ordem delas ali dentro é o compilador. No seu computador, a ordem pode ser outra.
 
 `dados` é diferente. O valor que ela guarda, `0x5555555592a0`, está dentro do range do heap (`0x555555559000` a `0x55555557a000`). Isso acontece porque usamos `malloc` para alocá-la, que reserva memória no heap. Note que o endereço onde a variável `dados` em si está armazenada (`0x7fffffffd570`) ainda é da stack, o que está na stack é o ponteiro, e o que esse ponteiro aponta é que está no heap.
+
+<MemoryMap />
 
 Isso demonstra na prática a diferença entre stack e heap, variáveis locais vão automaticamente para a stack, enquanto memória alocada manualmente com `malloc` vai para o heap.

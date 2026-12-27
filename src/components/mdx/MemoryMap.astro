@@ -1,0 +1,92 @@
+---
+// Mapa parado da memória do projeto "Stack ou Heap", com os endereços da saída do programa.
+// Os endereços maiores ficam no alto, para a stack crescer para baixo como no texto.
+const variables = [
+  ['0x7fffffffd570', 'dados', '0x5555555592a0'],
+  ['0x7fffffffd56c', 'ano', '2026'],
+  ['0x7fffffffd568', 'pontos', '27'],
+];
+const rowY = (row: number) => 78 + 36 * row;
+---
+
+<figure class="map">
+  <svg viewBox="0 0 400 372" role="img" aria-label="Mapa da memória do programa. A stack fica no alto, nos endereços maiores, e contém dados, ano e pontos. A heap fica embaixo, nos endereços menores, e contém o bloco de 512 bytes, em 0x5555555592a0. O valor de dados é o endereço desse bloco.">
+    <text class="note" x="8" y="14">↑ endereços maiores</text>
+
+    <rect class="region" x="2" y="28" width="360" height="150" rx="6"></rect>
+    <text class="title" x="14" y="46">stack</text>
+    <text class="note" x="350" y="46" text-anchor="end">0x7ffffffdd000 a 0x7ffffffff000</text>
+    {variables.map(([address, name, value], row) => (
+      <g>
+        <rect class="cell" x="14" y={rowY(row) - 16} width="336" height="32" rx="4" />
+        <text class="note" x="26" y={rowY(row) + 1}>{address}</text>
+        <text class="note" x="146" y={rowY(row) + 1}>{name}</text>
+        <text class="mono" x="338" y={rowY(row) + 1} text-anchor="end">{value}</text>
+      </g>
+    ))}
+
+    <text class="note" x="182" y="210" text-anchor="middle">muitos endereços no meio</text>
+
+    <rect class="region" x="2" y="240" width="360" height="100" rx="6"></rect>
+    <text class="title" x="14" y="260">heap</text>
+    <text class="note" x="350" y="260" text-anchor="end">0x555555559000 a 0x55555557a000</text>
+    <rect class="cell" x="14" y="278" width="336" height="48" rx="4"></rect>
+    <text class="mono" x="26" y="303">0x5555555592a0</text>
+    <text class="note" x="338" y="303" text-anchor="end">512 bytes</text>
+
+    <path class="arrow" d={`M352 ${rowY(0)}H384V302H354m7 -5l-7 5l7 5`}></path>
+    <text class="note" x="8" y="360">↓ endereços menores</text>
+  </svg>
+</figure>
+
+<style>
+  .map {
+    max-width: 27rem;
+    margin: 2rem auto;
+  }
+
+  svg {
+    display: block;
+    width: 100%;
+    height: auto;
+    font-family: var(--font-ui);
+  }
+
+  text {
+    dominant-baseline: middle;
+    fill: var(--ink);
+  }
+
+  .title {
+    font-size: 14px;
+    font-weight: 600;
+  }
+
+  .note {
+    font-size: 13.5px;
+    fill: var(--muted);
+  }
+
+  .mono {
+    font-family: var(--font-mono);
+    font-size: 13.5px;
+  }
+
+  .region {
+    fill: none;
+    stroke: var(--line);
+  }
+
+  .cell {
+    fill: var(--raised);
+    stroke: var(--line);
+  }
+
+  .arrow {
+    fill: none;
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+</style>

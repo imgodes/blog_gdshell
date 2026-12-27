@@ -91,6 +91,15 @@
   fill: var(--cpu-muted);
 }
 
+/* O desenho largo da CPU tem 720 de largura e encolhe para caber na coluna de texto. */
+.wide.cpuDiagram .title {
+  font-size: 16px;
+}
+
+.wide.cpuDiagram .label {
+  font-size: 14px;
+}
+
 .value {
   font-family: var(--font-mono);
   font-size: 14px;

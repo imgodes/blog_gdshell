@@ -53,9 +53,11 @@ A aba Disassembly exibe três colunas, Address, Opcode e Disassembly. Lembra qua
 - Opcode: a instrução em linguagem de máquina, ou seja, os bits reais que a CPU lê, representados aqui em hexadecimal para facilitar a leitura.
 - Disassembly: a representação simbólica daquele opcode, que é justamente o assembly que você escreveu.
 
-Observe a linha destacada em amarelo. O endereço `00000000` contém o opcode `e3a00004`, que o CPULator traduz de volta para `mov r0, #4`. Aquela sequência `e3a00004` é o que a CPU de fato executou quando você clicou em Step Into, não a palavra `mov`. Para voltar à tela de edição de código, clique na aba "Editor".
+Observe o endereço `00000000`. Ele contém o opcode `e3a00004`, que o CPULator traduz de volta para `mov r0, #4`. Aquela sequência `e3a00004` é o que a CPU de fato executou quando você clicou em Step Into, não a palavra `mov`.
 
-![alt](./img/cs001-fatorial2.png)
+E a linha destacada em amarelo? Ela marca a próxima instrução que será executada. Como o `mov` já foi, o destaque passou para o endereço `00000004`, o mesmo valor que aparece no registrador `pc`. Ainda não escrevemos nada ali, então não se preocupe com o `andeq` que aparece nessa linha. Para voltar à tela de edição de código, clique na aba "Editor".
+
+![Aba Disassembly depois do primeiro Step Into. O r0 vale 4, o pc vale 4 e a linha amarela está no endereço 00000004](./img/cs001-disassembly.png)
 
 ## Construindo o loop de multiplicação
 
@@ -63,7 +65,11 @@ Como no fatorial o número $n$ é multiplicado por $n - 1$, ou seja, um número 
 
 ![alt](./img/Kooha-2026-05-27-17-23-53.gif)
 
-Com `r3 = 3`, o programa precisa decidir se vale a pena entrar no loop de multiplicação. Afinal, se $n$ fosse 0 ou 1, o fatorial já seria o próprio número, e multiplicar nada seria um erro. Para isso usamos `ble end`, que significa *branch if less than or equal*. Ela verifica as flags que o `subs` atualizou, se o resultado foi menor ou igual a zero, o programa pula direto para o rótulo `end` e encerra. Como `r3 = 3`, a condição não é satisfeita e o programa segue em frente normalmente.
+No painel de registradores, o registrador de status aparece com o nome `cpsr`. As letras `NZCV` ao lado dele são as respostas para aquelas perguntas, e cada uma fica escura quando a resposta é sim. O `N` indica que o resultado foi negativo, e o `Z`, que foi zero. O nosso resultado foi 3, então os dois continuam apagados. O `C` e o `V` avisam sobre contas que passam do limite do registrador, e podemos ignorá-los por enquanto.
+
+![Recorte do painel de registradores depois do subs. No cpsr, as letras N e Z estão apagadas](./img/cs001-cpsr.png)
+
+Com `r3 = 3`, o programa precisa decidir se vale a pena entrar no loop de multiplicação. Afinal, se $n$ fosse 1, o fatorial já seria o próprio número, e não haveria nada para multiplicar. O caso do 0 é especial, pois 0! é 1, e nosso programa simples não trata isso. Para tomar essa decisão, usamos `ble end`, que significa *branch if less than or equal*. Ela verifica as flags que o `subs` atualizou, se o resultado foi menor ou igual a zero, o programa pula direto para o rótulo `end` e encerra. Como `r3 = 3`, a condição não é satisfeita e o programa segue em frente normalmente.
 
 Chegamos ao coração do algoritmo. A instrução `mul r0, r3, r0` multiplica o valor em `r3` pelo valor em `r0` e armazena o resultado em `r0`. Traduzindo para o nosso caso, `r0 = 3 × 4 = 12`. O registrador `r0`, que antes guardava o $n$ original, agora começa a acumular o resultado do fatorial.
 

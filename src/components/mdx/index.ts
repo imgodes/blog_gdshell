@@ -8,8 +8,11 @@ import ConventionScene from './ConventionScene.astro';
 import CpuCycle from './CpuCycle.astro';
 import CpuFactorial from './CpuFactorial.astro';
 import Figure from './Figure.astro';
+import HeapBlocks from './HeapBlocks.astro';
 import ImageOnClick from './ImageOnClick.astro';
 import LevelsScene from './LevelsScene.astro';
+import LogicGates from './LogicGates.astro';
+import MemoryMap from './MemoryMap.astro';
 import Slide from './Slide.astro';
 import Slides from './Slides.astro';
 import StackTasks from './StackTasks.astro';
@@ -35,8 +38,11 @@ export const components = {
   CpuCycle,
   CpuFactorial,
   Figure,
+  HeapBlocks,
   ImageOnClick,
   LevelsScene,
+  LogicGates,
+  MemoryMap,
   Slide,
   Slides,
   StackTasks,

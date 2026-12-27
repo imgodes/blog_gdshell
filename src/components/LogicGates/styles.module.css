@@ -1,0 +1,72 @@
+/* Usa as cores e os botões de CpuAnimation/styles.module.css. */
+
+.inputs {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem;
+}
+
+.input.pressed {
+  border-color: var(--cpu-accent);
+  background: var(--cpu-accent-soft);
+}
+
+.circuit {
+  display: block;
+  width: 100%;
+  max-width: 30rem;
+  margin: 1.5rem auto 0;
+}
+
+.circuit text {
+  dominant-baseline: middle;
+}
+
+.wire {
+  fill: none;
+  stroke: var(--cpu-line);
+  stroke-width: 2;
+  stroke-linejoin: round;
+  transition: stroke 200ms ease;
+}
+
+.gate,
+.lamp {
+  fill: var(--cpu-surface);
+  stroke: var(--cpu-muted);
+  stroke-width: 1.5;
+  transition: fill 200ms ease, stroke 200ms ease;
+}
+
+.on {
+  stroke: var(--cpu-accent);
+}
+
+.gate.on,
+.lamp.on {
+  fill: var(--cpu-accent-soft);
+}
+
+.gateName,
+.name {
+  font-size: 13px;
+  fill: var(--cpu-ink);
+}
+
+.gateName {
+  font-weight: 600;
+  text-anchor: middle;
+}
+
+.bit {
+  font-family: var(--font-mono);
+  font-size: 13px;
+  font-weight: 600;
+  text-anchor: middle;
+  fill: var(--cpu-ink);
+}
+
+.caption {
+  text-align: center;
+}
