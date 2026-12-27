@@ -1,0 +1,50 @@
+---
+import clsx from 'clsx';
+
+interface Props {
+  groupId?: string;
+  defaultValue?: string;
+  values?: { label: string; value: string }[];
+  className?: string;
+}
+const { groupId, defaultValue, values = [], className } = Astro.props;
+const uid = `tabs-${crypto.randomUUID().slice(0, 8)}`;
+const content = (await Astro.slots.render('default')) ?? '';
+
+// Cada TabItem chega como <tab-item>. Tabs aninhadas já trocaram as delas por <div>.
+const tabs: { value: string; label: string; isDefault: boolean }[] = [];
+const unescape = (text: string) =>
+  text.replace(/&#(\d+);/g, (_, code) => String.fromCodePoint(Number(code))).replaceAll('&quot;', '"').replaceAll('&lt;', '<').replaceAll('&gt;', '>').replaceAll('&amp;', '&');
+const panels = content.replaceAll('</tab-item>', '</div>').replace(/<tab-item([^>]*)>/g, (_, attributes: string) => {
+  const read = (name: string) => unescape(new RegExp(`data-${name}="([^"]*)"`).exec(attributes)?.[1] ?? '');
+  const value = read('value');
+  const i = tabs.push({
+    value,
+    label: read('label') || values.find((item) => item.value === value)?.label || value,
+    isDefault: attributes.includes('data-default'),
+  }) - 1;
+  return `<div class="tab-panel" role="tabpanel" id="${uid}-${i}" aria-labelledby="${uid}-tab-${i}" tabindex="0">`;
+});
+const selected = Math.max(0, tabs.findIndex((tab) => (defaultValue ? tab.value === defaultValue : tab.isDefault)));
+---
+
+<div class={clsx('tabs', className)} data-tabs data-group={groupId} data-selected={selected}>
+  <div class="tab-list" role="tablist">
+    {
+      tabs.map((tab, i) => (
+        <button
+          type="button"
+          role="tab"
+          id={`${uid}-tab-${i}`}
+          aria-controls={`${uid}-${i}`}
+          aria-selected={i === selected ? 'true' : 'false'}
+          tabindex={i === selected ? 0 : -1}
+          data-value={tab.value}
+        >
+          {tab.label}
+        </button>
+      ))
+    }
+  </div>
+  <Fragment set:html={panels} />
+</div>

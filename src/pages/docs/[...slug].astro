@@ -1,0 +1,32 @@
+---
+import { render } from 'astro:content';
+import { components } from '../../components/mdx';
+import Doc from '../../layouts/Doc.astro';
+import { flatten, getDocsTree } from '../../lib/docs';
+
+export async function getStaticPaths() {
+  const root = await getDocsTree();
+  return root.children.flatMap((section) =>
+    flatten(section).map((node) => ({
+      params: { slug: node.href.replace('/docs/', '') },
+      props: { section, node },
+    })),
+  );
+}
+
+const { section, node } = Astro.props;
+const { entry } = node;
+const page = entry && (await render(entry));
+const title: string = page?.remarkPluginFrontmatter.heading ?? entry?.data.title ?? node.label;
+---
+
+<Doc
+  title={title}
+  description={entry?.data.description ?? node.description}
+  draft={entry?.data.draft}
+  section={section}
+  node={node}
+  headings={page?.headings}
+>
+  {page ? <page.Content components={components} /> : node.description && <p>{node.description}</p>}
+</Doc>

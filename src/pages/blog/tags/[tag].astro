@@ -1,0 +1,12 @@
+---
+import BlogIndex from '../../../components/BlogIndex.astro';
+import { getTags } from '../../../lib/blog';
+
+export async function getStaticPaths() {
+  const tags = await getTags();
+  return tags.map((tag) => ({ params: { tag: tag.permalink.slice(1) }, props: { tag, tags } }));
+}
+const { tag, tags } = Astro.props;
+---
+
+<BlogIndex title={tag.label} description={tag.description} posts={tag.posts} tags={tags} current={tag.id} />

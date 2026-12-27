@@ -1,0 +1,323 @@
+---
+import 'katex/dist/katex.min.css';
+import type { MarkdownHeading } from 'astro';
+import SidebarItems from '../components/SidebarItems.astro';
+import Toc from '../components/Toc.astro';
+import { findTrail, flatten, type DocNode } from '../lib/docs';
+import Base from './Base.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  draft?: boolean;
+  section: DocNode;
+  node: DocNode;
+  headings?: MarkdownHeading[];
+}
+const { title, description, draft, section, node, headings = [] } = Astro.props;
+const pages = flatten(section);
+const index = pages.findIndex((page) => page.href === node.href);
+const previous = pages[index - 1];
+const next = pages[index + 1];
+const parents = findTrail(section, node.href).slice(0, -1);
+---
+
+<Base title={title} description={description} type="article" noindex={draft}>
+  <div class="layout">
+    <aside class="sidebar" id="section-nav" popover>
+      <nav aria-label={section.label}>
+        <a class="section-title" href={section.href} aria-current={node === section ? 'page' : undefined}>{section.label}</a>
+        <SidebarItems nodes={section.children} current={node.href} />
+      </nav>
+    </aside>
+
+    <article data-pagefind-body data-doc-title={title}>
+      <button class="open-sidebar" type="button" popovertarget="section-nav" data-pagefind-ignore>
+        Capítulos de {section.label}
+      </button>
+      <header>
+        {
+          parents.length > 0 && (
+            <nav class="breadcrumb" aria-label="Você está em" data-pagefind-ignore>
+              <ol>{parents.map((parent) => <li><a href={parent.href}>{parent.label}</a></li>)}</ol>
+            </nav>
+          )
+        }
+        <h1>{title}</h1>
+        {draft && <p><span class="draft">Rascunho, não vai para o site publicado</span></p>}
+      </header>
+
+      <div class="toc-slot" data-pagefind-ignore><Toc headings={headings} /></div>
+
+      <div class="prose"><slot /></div>
+
+      {
+        node.children.length > 0 && (
+          <ul class="children" data-pagefind-ignore>
+            {node.children.map((child) => (
+              <li>
+                <a href={child.href}>{child.label}</a>
+                {child.children.length > 0 && <span>{child.children.map(({ label }) => label).join(', ')}</span>}
+              </li>
+            ))}
+          </ul>
+        )
+      }
+
+      <nav class="pager" aria-label="Continuar lendo" data-pagefind-ignore>
+        {previous && <a class="previous" rel="prev" href={previous.href}><span>Anterior</span>{previous.label}</a>}
+        {next && <a class="next" rel="next" href={next.href}><span>Próximo</span>{next.label}</a>}
+      </nav>
+    </article>
+  </div>
+</Base>
+
+<style>
+  .layout {
+    display: grid;
+    padding-inline: var(--gutter);
+  }
+
+  article {
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    max-width: 50rem;
+    padding-top: 2.5rem;
+  }
+
+  header {
+    margin-bottom: 2.25rem;
+  }
+
+  h1 {
+    font-size: clamp(2.1rem, 1.5rem + 2.4vw, 3.1rem);
+    letter-spacing: -0.03em;
+    line-height: 1.05;
+  }
+
+  .breadcrumb ol {
+    display: flex;
+    flex-wrap: wrap;
+    margin-bottom: 0.75rem;
+    padding: 0;
+    list-style: none;
+    color: var(--muted);
+  }
+
+  .breadcrumb li:not(:last-child)::after {
+    content: '/';
+    margin-inline: 0.5rem;
+    color: var(--line);
+  }
+
+  .breadcrumb a {
+    text-decoration: none;
+  }
+
+  .breadcrumb a:hover {
+    color: var(--accent);
+    text-decoration: underline;
+  }
+
+  .section-title {
+    display: block;
+    margin-bottom: 0.6rem;
+    padding: 0.35rem 0.65rem;
+    border-radius: 4px;
+    font-size: 1.15rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .section-title[aria-current] {
+    background: var(--wash);
+  }
+
+  .children {
+    max-width: 40rem;
+    margin-top: 2rem;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .children li {
+    padding-block: 0.9rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .children a {
+    font-size: 1.25rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .children a:hover {
+    color: var(--accent);
+  }
+
+  .children span {
+    display: block;
+    color: var(--muted);
+  }
+
+  .pager {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+    margin-top: 4rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--line);
+  }
+
+  .pager a {
+    font-size: 1.15rem;
+    font-weight: 600;
+    line-height: 1.3;
+    text-decoration: none;
+  }
+
+  .pager a:hover {
+    color: var(--accent);
+  }
+
+  .pager span {
+    display: block;
+    color: var(--muted);
+    font-size: 0.9375rem;
+    font-weight: 400;
+  }
+
+  .next {
+    grid-column: 2;
+    text-align: right;
+  }
+
+  @media (max-width: 63.99rem) {
+    .open-sidebar {
+      width: 100%;
+      min-height: 2.75rem;
+      margin-bottom: 1.75rem;
+      padding-inline: 1rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      background: var(--raised);
+      font-weight: 600;
+      text-align: left;
+    }
+
+    .sidebar {
+      inset: 0 auto 0 0;
+      width: min(22rem, 88vw);
+      height: 100dvh;
+      max-height: none;
+      margin: 0;
+      padding: 1.25rem;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 0;
+      border-right: 1px solid var(--line);
+      background: var(--paper);
+      color: var(--ink);
+    }
+
+    .sidebar::backdrop {
+      background: rgb(10 25 35 / 0.55);
+    }
+
+    .sidebar :global(a) {
+      padding-block: 0.6rem;
+    }
+  }
+
+  @media (max-width: 79.99rem) {
+    .toc-slot:has(.toc) {
+      margin-bottom: 2rem;
+      padding: 0.9rem 1rem;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+    }
+  }
+
+  @media (min-width: 64rem) {
+    .layout {
+      grid-template-columns: 17rem minmax(0, 1fr);
+      column-gap: clamp(2.5rem, 5vw, 5rem);
+    }
+
+    .open-sidebar {
+      display: none;
+    }
+
+    .sidebar {
+      position: sticky;
+      top: var(--header);
+      display: block;
+      width: auto;
+      height: auto;
+      max-height: calc(100dvh - var(--header));
+      margin: 0 0 0 -0.65rem;
+      padding: 2.5rem 0.5rem 2rem 0;
+      align-self: start;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      border: 0;
+      background: none;
+      color: inherit;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+    }
+  }
+
+  @media (min-width: 80rem) {
+    article {
+      padding-right: 0;
+      max-width: none;
+      display: grid;
+      grid-template-columns: minmax(0, 50rem) 14rem;
+      column-gap: clamp(2rem, 4vw, 4rem);
+      justify-content: space-between;
+      align-content: start;
+    }
+
+    article > * {
+      grid-column: 1;
+      min-width: 0;
+    }
+
+    article > .toc-slot {
+      grid-area: 1 / 2 / span 20;
+      align-self: start;
+      position: sticky;
+      top: calc(var(--header) + 2.5rem);
+      max-height: calc(100dvh - var(--header) - 4rem);
+      overflow-y: auto;
+      scrollbar-width: thin;
+      scrollbar-color: var(--line) transparent;
+    }
+  }
+</style>
+
+<script>
+  import '../scripts/article';
+
+  const sidebar = document.querySelector<HTMLElement>('.sidebar')!;
+  sidebar.addEventListener('click', (event) => {
+    const toggle = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-toggle]');
+    if (!toggle) return;
+    const open = toggle.getAttribute('aria-expanded') !== 'true';
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.closest('li')!.querySelector<HTMLElement>(':scope > [hidden], :scope > div:not(.row)')!.hidden = !open;
+  });
+
+  // Mantém a página atual visível na lista de capítulos.
+  const current = sidebar.querySelector<HTMLElement>('[aria-current="page"]');
+  const reveal = () => current && (sidebar.scrollTop = current.offsetTop - sidebar.clientHeight / 3);
+  reveal();
+  sidebar.addEventListener('toggle', reveal);
+
+  // Usado pelo "Continuar lendo" da página inicial.
+  const title = document.querySelector<HTMLElement>('[data-doc-title]')!.dataset.docTitle;
+  localStorage.setItem('last-read', JSON.stringify({ href: location.pathname, title }));
+</script>

@@ -1,0 +1,27 @@
+---
+import Base from '../../../layouts/Base.astro';
+import { getTags } from '../../../lib/blog';
+
+const tags = await getTags();
+---
+
+<Base title="Temas do blog">
+  <div class="page">
+    <h1>Temas do blog</h1>
+    <ul>
+      {tags.map(({ href, label, description, posts }) => (
+        <li><a href={href}>{label}</a> <span>{posts.length} {posts.length === 1 ? 'post' : 'posts'}</span><p>{description}</p></li>
+      ))}
+    </ul>
+  </div>
+</Base>
+
+<style>
+  .page { max-width: 64rem; margin-inline: auto; padding: 4rem var(--gutter) 0; }
+  h1 { font-size: clamp(2.5rem, 2rem + 3vw, 4rem); letter-spacing: -0.035em; }
+  ul { margin-top: 2rem; padding: 0; list-style: none; }
+  li { padding-block: 1.25rem; border-top: 1px solid var(--line); }
+  a { font-size: 1.4rem; font-weight: 700; text-decoration: none; }
+  a:hover { color: var(--accent); }
+  span, p { color: var(--muted); }
+</style>

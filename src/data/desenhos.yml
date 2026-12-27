@@ -1,0 +1,10 @@
+# Desenhos da página /art, na ordem em que aparecem.
+# A chave é o nome do arquivo em src/assets/img/art. "titulo" é opcional.
+flowergirl.jpg: { ordem: 2, alt: "Perfil de uma mulher de olhos fechados com flores no cabelo" }
+water.jpg: { ordem: 4, alt: "Pessoa afundando de cabeça para baixo na água, soltando bolhas" }
+cat.jpg: { ordem: 5, alt: "Gato sentado diante do sol, em nanquim" }
+panacea3.jpg: { ordem: 6, alt: "Máscara de raposa kitsune com espada, chamas e flores de cerejeira" }
+jumporfall.jpg: { ordem: 9, alt: "Pessoa caindo em direção a chamas" }
+tiger.jpg: { ordem: 10, alt: "Metade do rosto de um tigre entre ondas" }
+flowerhand.jpg: { ordem: 12, alt: "Mão segurando uma flor" }
+bamboo.jpg: { ordem: 13, alt: "Bambus em aguada cinza" }

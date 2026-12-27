@@ -1,0 +1,10 @@
+---
+interface Props {
+  value: string;
+  label?: string;
+  default?: boolean;
+}
+const { value, label, default: isDefault } = Astro.props;
+---
+
+<tab-item data-value={value} data-label={label} data-default={isDefault ? '' : undefined}><slot /></tab-item>

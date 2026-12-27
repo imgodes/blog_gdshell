@@ -1,0 +1,123 @@
+<dialog id="lightbox" aria-label="Imagem ampliada">
+  <img alt="" />
+  <p></p>
+  <div class="controls">
+    <button type="button" data-step="-1">Anterior</button>
+    <button type="button" data-step="1">Próxima</button>
+    <button type="button" data-close>Fechar</button>
+  </div>
+</dialog>
+
+<style>
+  dialog {
+    width: 100vw;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    padding: 1rem;
+    border: 0;
+    background: rgb(12 22 30 / 0.96);
+    color: #dbe4e7;
+    overscroll-behavior: contain;
+  }
+
+  dialog[open] {
+    display: grid;
+    grid-template-rows: minmax(0, 1fr) auto auto;
+    place-items: center;
+    gap: 0.75rem;
+  }
+
+  img {
+    max-width: 100%;
+    max-height: 100%;
+    min-height: 0;
+    object-fit: contain;
+    background: #f2f6f7;
+    cursor: zoom-out;
+  }
+
+  /* Diagramas pequenos crescem até ocupar a tela. */
+  img[data-vector] {
+    width: min(100%, 75rem);
+    height: 100%;
+  }
+
+  p:empty {
+    display: none;
+  }
+
+  .controls {
+    display: flex;
+    gap: 0.5rem;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  button {
+    min-height: 2.75rem;
+    padding: 0 1.1rem;
+    border: 1px solid #4b6172;
+    border-radius: 6px;
+    background: transparent;
+  }
+
+  button:hover {
+    border-color: #dbe4e7;
+  }
+
+  button:focus-visible {
+    outline-color: #ff917b;
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#lightbox')!;
+  const image = dialog.querySelector('img')!;
+  const caption = dialog.querySelector('p')!;
+  const steps = dialog.querySelectorAll<HTMLButtonElement>('[data-step]');
+
+  // Imagens de artigos e do mural de desenhos. As que já são link continuam sendo link.
+  const images = [...document.querySelectorAll<HTMLImageElement>('.prose img, [data-gallery] img')].filter(
+    (item) => !item.closest('a, .card-avatar'),
+  );
+  let current = 0;
+
+  function show(index: number) {
+    current = (index + images.length) % images.length;
+    const source = images[current];
+    const largest = source.srcset.split(', ').at(-1)?.split(' ')[0];
+    image.src = largest || source.currentSrc || source.src;
+    image.alt = source.alt;
+    image.toggleAttribute('data-vector', /\.svg($|\?)/.test(image.src));
+    caption.textContent = source.closest('figure')?.querySelector('figcaption')?.textContent ?? '';
+  }
+
+  images.forEach((item, index) => {
+    const open = () => {
+      show(index);
+      steps.forEach((button) => (button.hidden = images.length < 2));
+      dialog.showModal();
+    };
+    const button = item.closest('button');
+    if (!button) {
+      item.tabIndex = 0;
+      item.setAttribute('role', 'button');
+      item.setAttribute('aria-label', `Ampliar imagem${item.alt ? `: ${item.alt}` : ''}`);
+      item.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        open();
+      });
+    }
+    (button ?? item).addEventListener('click', open);
+  });
+
+  steps.forEach((button) => button.addEventListener('click', () => show(current + Number(button.dataset.step))));
+  dialog.addEventListener('click', (event) => {
+    if (!(event.target as HTMLElement).closest('[data-step], p')) dialog.close();
+  });
+  dialog.addEventListener('keydown', (event) => {
+    if (event.key === 'ArrowRight') show(current + 1);
+    if (event.key === 'ArrowLeft') show(current - 1);
+  });
+</script>

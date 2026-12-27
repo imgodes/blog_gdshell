@@ -1,0 +1,15 @@
+---
+import SmartImage from './SmartImage.astro';
+
+interface Props {
+  imageUrl: string;
+  altText: string;
+  buttonName: string;
+}
+const { imageUrl, altText, buttonName } = Astro.props;
+---
+
+<details class="image-on-click">
+  <summary>{buttonName}</summary>
+  <SmartImage src={imageUrl} alt={altText} />
+</details>

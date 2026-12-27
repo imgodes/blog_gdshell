@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+---
+
+<Base title="Página não encontrada" noindex>
+  <div class="page">
+    <h1>Essa página não existe</h1>
+    <p>O endereço pode ter mudado. Procure pelo assunto ou volte para o começo.</p>
+    <p class="actions"><button type="button" data-open-search>Buscar no site</button> <a href="/">Página inicial</a></p>
+  </div>
+</Base>
+
+<style>
+  .page { max-width: 44rem; padding: 7rem var(--gutter) 0; margin-inline: auto; }
+  h1 { font-size: clamp(2.5rem, 2rem + 3vw, 4rem); letter-spacing: -0.035em; }
+  p { margin-top: 1rem; font-size: 1.2rem; color: var(--muted); }
+  .actions { display: flex; align-items: center; gap: 1.5rem; margin-top: 2rem; }
+  button { min-height: 3rem; padding-inline: 1.25rem; border: 0; border-radius: 6px; background: var(--accent); color: var(--paper); font-weight: 600; }
+  a { color: var(--ink); }
+</style>

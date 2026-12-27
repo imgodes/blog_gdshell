@@ -1,0 +1,71 @@
+---
+import type { MarkdownHeading } from 'astro';
+
+interface Props {
+  headings: MarkdownHeading[];
+}
+const headings = Astro.props.headings.filter(({ depth, slug }) => depth >= 2 && depth <= 3 && slug !== 'footnote-label');
+const title = (text: string) => text.replace(/^#/, '');
+---
+
+{
+  headings.length > 1 && (
+    <nav class="toc" aria-label="Nesta página">
+      <details open>
+        <summary>Nesta página</summary>
+        <ul>
+          {headings.map(({ depth, slug, text }) => (
+            <li class:list={{ nested: depth === 3 }}>
+              <a href={`#${slug}`}>{title(text)}</a>
+            </li>
+          ))}
+        </ul>
+      </details>
+    </nav>
+  )
+}
+
+<style>
+  .toc {
+    font-size: 0.9375rem;
+    line-height: 1.4;
+  }
+
+  summary {
+    font-weight: 600;
+    cursor: pointer;
+  }
+
+  ul {
+    margin-top: 0.75rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  a {
+    display: block;
+    padding: 0.3rem 0 0.3rem 0.9rem;
+    border-left: 2px solid var(--line);
+    color: var(--muted);
+    text-decoration: none;
+  }
+
+  .nested a {
+    padding-left: 1.9rem;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  a[aria-current] {
+    border-color: var(--accent);
+    color: var(--ink);
+  }
+</style>
+
+<script>
+  // Em telas estreitas o sumário fica acima do texto, então começa fechado.
+  const details = document.querySelector<HTMLDetailsElement>('.toc details');
+  if (details && matchMedia('(max-width: 79.99rem)').matches) details.open = false;
+</script>

@@ -1,0 +1,33 @@
+---
+import SmartImage from './SmartImage.astro';
+
+interface Props {
+  title?: string;
+  text?: string;
+  image?: string;
+  avatar?: { src?: string; name?: string; subtitle?: string };
+  className?: string;
+  style?: Record<string, string>;
+  // Aceitos por compatibilidade com o site antigo, sem efeito visual.
+  [legacy: string]: unknown;
+}
+const { title, text, image, avatar, className, style } = Astro.props;
+---
+
+<div class:list={['card', className]} style={style}>
+  {image && <SmartImage src={image} alt="" class="card-image" />}
+  {
+    avatar && (
+      <div class="card-avatar">
+        {avatar.src && <SmartImage src={avatar.src} alt="" />}
+        <div>
+          <strong>{avatar.name}</strong>
+          {avatar.subtitle && <span>{avatar.subtitle}</span>}
+        </div>
+      </div>
+    )
+  }
+  {title && <p class="card-title">{title}</p>}
+  {text && <p>{text}</p>}
+  <slot />
+</div>

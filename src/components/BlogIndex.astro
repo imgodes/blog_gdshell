@@ -1,0 +1,85 @@
+---
+import Base from '../layouts/Base.astro';
+import type { getTags, Post } from '../lib/blog';
+import PostList from './PostList.astro';
+
+interface Props {
+  title: string;
+  description?: string;
+  posts: Post[];
+  tags: Awaited<ReturnType<typeof getTags>>;
+  current?: string;
+}
+const { title, description, posts, tags, current } = Astro.props;
+---
+
+<Base title={title} description={description}>
+  <div class="page">
+    <header>
+      <h1>{title}</h1>
+      {description && <p>{description}</p>}
+      <nav aria-label="Temas">
+        <a href="/blog" aria-current={current ? undefined : 'page'}>Todos</a>
+        {tags.map(({ id, href, label, posts: tagged }) => (
+          <a href={href} aria-current={current === id ? 'page' : undefined}>{label} <span>{tagged.length}</span></a>
+        ))}
+      </nav>
+    </header>
+    <PostList posts={posts} />
+  </div>
+</Base>
+
+<style>
+  .page {
+    max-width: 64rem;
+    margin-inline: auto;
+    padding: 4rem var(--gutter) 0;
+  }
+
+  header {
+    margin-bottom: 2.5rem;
+  }
+
+  h1 {
+    font-size: clamp(2.5rem, 2rem + 3vw, 4rem);
+    letter-spacing: -0.035em;
+  }
+
+  p {
+    margin-top: 0.75rem;
+    color: var(--muted);
+    font-size: 1.15rem;
+  }
+
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1.5rem;
+  }
+
+  nav a {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.5rem;
+    padding-inline: 0.9rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    text-decoration: none;
+  }
+
+  nav a:hover {
+    border-color: var(--muted);
+  }
+
+  nav a[aria-current] {
+    background: var(--ink);
+    border-color: var(--ink);
+    color: var(--paper);
+  }
+
+  nav span {
+    opacity: 0.7;
+  }
+</style>

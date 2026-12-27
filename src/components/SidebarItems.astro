@@ -1,0 +1,94 @@
+---
+import type { DocNode } from '../lib/docs';
+
+interface Props {
+  nodes: DocNode[];
+  current: string;
+}
+const { nodes, current } = Astro.props;
+const contains = (node: DocNode): boolean => node.href === current || node.children.some(contains);
+---
+
+<ul>
+  {
+    nodes.map((node) => {
+      const open = contains(node);
+      return (
+        <li>
+          <div class="row">
+            <a href={node.href} aria-current={node.href === current ? 'page' : undefined}>
+              {node.label}
+            </a>
+            {node.children.length > 0 && (
+              <button type="button" aria-expanded={open ? 'true' : 'false'} aria-label={`Páginas de ${node.label}`} data-toggle>
+                <svg width="12" height="12" viewBox="0 0 12 12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m4 2 4 4-4 4" /></svg>
+              </button>
+            )}
+          </div>
+          {node.children.length > 0 && (
+            <div hidden={!open}>
+              <Astro.self nodes={node.children} current={current} />
+            </div>
+          )}
+        </li>
+      );
+    })
+  }
+</ul>
+
+<style>
+  ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  ul ul {
+    margin-left: 0.65rem;
+    border-left: 1px solid var(--line);
+  }
+
+  .row {
+    display: flex;
+    align-items: stretch;
+  }
+
+  a {
+    flex: 1;
+    min-width: 0;
+    padding: 0.35rem 0.65rem;
+    border-radius: 4px;
+    color: var(--muted);
+    line-height: 1.35;
+    text-decoration: none;
+  }
+
+  a:hover {
+    color: var(--ink);
+  }
+
+  a[aria-current] {
+    background: var(--wash);
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  button {
+    flex: none;
+    width: 2.25rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+  }
+
+  button:hover {
+    color: var(--accent);
+  }
+
+  svg {
+    transition: transform 150ms ease;
+  }
+
+  [aria-expanded='true'] svg {
+    transform: rotate(90deg);
+  }
+</style>

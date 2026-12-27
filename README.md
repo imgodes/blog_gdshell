@@ -1,41 +1,69 @@
-##  Website
+# Blog do GDSH
 
-This website is built using [Docusaurus](https://docusaurus.io/), a modern static website generator.
-
-## ##  Installation
+Site em [Astro](https://astro.build). O conteúdo é Markdown, nas mesmas pastas de antes: `blog/` e `docs/`.
 
 ```bash
-yarn
+npm install
+npm run dev      # http://localhost:4321, mostra também os rascunhos
+npm run build    # gera build/, o índice de busca e confere links quebrados
+npm run preview  # abre o build/
 ```
 
-## ##  Local Development
+## Escrever um post
 
-```bash
-yarn start
+Crie `blog/2026-12-26-meu-post.md` (ou uma pasta com `index.md`, se tiver imagens próprias):
+
+```md
+---
+slug: meu-post
+title: Meu post
+tags: [tech]            # as tags ficam em blog/tags.yml
+image: /img/capa.png    # opcional, arquivo em src/assets/img/capa.png
+draft: true             # opcional, só aparece no npm run dev
+---
+
+Este parágrafo vira o resumo na lista.
+
+<!-- truncate -->
+
+O resto do texto.
 ```
 
-This command starts a local development server and opens up a browser window. Most changes are reflected live without having to restart the server.
+## Escrever um capítulo
 
-## ##  Build
+Crie o arquivo em `docs/`. O número no nome define a ordem e não entra na URL:
+`docs/fundamentos/computerscience/04-hardware/02-cpu.md` vira `/docs/fundamentos/computerscience/hardware/cpu`.
+O `index.md` é a página da pasta, e a lista de subpáginas aparece nela sozinha.
 
-```bash
-yarn build
-```
+## O que o Markdown aceita
 
-This command generates static content into the `build` directory and can be served using any static contents hosting service.
+| Recurso | Como escrever |
+| --- | --- |
+| Aviso | `:::tip`, `:::info Título` ou `:::danger[Título]`, fechando com `:::` |
+| Marca-texto | `==[amarelo]texto==` (azul, amarelo, laranja, vermelho) |
+| Fórmula | `$x^2$` ou `$$x^2$$` |
+| Diagrama | bloco de código `mermaid` |
+| Vídeo | `![título](https://www.youtube.com/watch?v=...)` |
+| Código | ` ```python title="app.py" {2,4-6} showLineNumbers ` |
+| Imagem | `![descrição](./img/foto.png)` ao lado do arquivo, ou `/img/foto.png` em `src/assets/img` |
 
-## ##  Deployment
+**`.md` ou `.mdx`?** Use `.md` para tudo. Só renomeie para `.mdx` quando usar componentes:
+`<Tabs>`, `<Stepper>`, `<Columns>`, `<Card>`, `<Timeline>`, `<Figure>`, `<ImageOnClick>`, `<CpuCycle>`, `<CpuFactorial>`.
+Não precisa importar nada, e o build avisa se você esquecer de renomear.
+Exemplos de todos em `docs/fundamentos/featuresmd` (visíveis no `npm run dev`).
 
-Using SSH:
+## Desenhos
 
-```bash
-USE_SSH=true yarn deploy
-```
+Coloque a imagem em `src/assets/img/art` e adicione uma linha em `src/data/desenhos.yml`.
 
-Not using SSH:
+## Onde mexer
 
-```bash
-GIT_USER=<Your GitHub username> yarn deploy
-```
+| Quero mudar | Arquivo |
+| --- | --- |
+| Cores, letras e espaçamento | `src/styles/global.css` |
+| Página inicial | `src/pages/index.astro` |
+| Texto "Sobre o autor" | `src/pages/sobre.md` |
+| Itens do menu | `src/lib/site.ts` |
+| Sintaxes extras do Markdown | `src/plugins/` (depois de editar, rode `npx astro build --force`) |
 
-If you are using GitHub pages for hosting, this command is a convenient way to build the website and push to the `gh-pages` branch.
+O porquê do visual está em [DESIGN.md](DESIGN.md).

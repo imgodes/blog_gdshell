@@ -1,0 +1,318 @@
+---
+import { Image } from 'astro:assets';
+import bamboo from '../assets/img/art/bamboo.jpg';
+import cat from '../assets/img/art/cat.jpg';
+import flowergirl from '../assets/img/art/flowergirl.jpg';
+import tiger from '../assets/img/art/tiger.jpg';
+import painting from '../assets/img/art/panacea3.jpg';
+import PostList from '../components/PostList.astro';
+import Base from '../layouts/Base.astro';
+import { getPosts } from '../lib/blog';
+import { getSection } from '../lib/docs';
+
+const fundamentos = await getSection('fundamentos');
+const cybersecurity = await getSection('cybersecurity');
+const book = fundamentos.children.find((node) => node.href.endsWith('/computerscience'))!;
+const chapters = book.children.filter((node) => node.children.length > 0);
+const posts = (await getPosts()).filter((post) => !post.data.draft).slice(0, 3);
+const drawings = [flowergirl, cat, tiger, bamboo];
+---
+
+<Base>
+  <section class="hero">
+    <div class="intro">
+      <h1>Computação e cybersecurity a partir dos fundamentos</h1>
+      <p>
+        Uma espécie de livro sobre como os computadores funcionam, notas de segurança em Android e iOS,
+        e um blog que às vezes escapa para a literatura.
+      </p>
+      <p class="actions">
+        <a class="primary" href={book.href}>Começar o livro</a>
+        <a href="/sobre">Quem escreve</a>
+      </p>
+      <p class="resume" hidden>Você parou em <a href="/"></a></p>
+    </div>
+    <div class="painting">
+      <Image src={painting} alt="Pintura de uma máscara de raposa kitsune atravessada por uma espada, com chamas e flores de cerejeira" sizes="(min-width: 56rem) 42vw, 100vw" priority />
+    </div>
+  </section>
+
+  <div class="page">
+    <section aria-labelledby="livro">
+      <div class="section-head">
+        <h2 id="livro">O livro</h2>
+        <p>Do interruptor ligado e desligado até um programa em C, um capítulo por vez.</p>
+      </div>
+      <ol class="chapters">
+        {chapters.map((chapter) => (
+          <li>
+            <a href={chapter.href}>{chapter.label}</a>
+            <span>{chapter.children.map(({ label }) => label).join(', ')}</span>
+          </li>
+        ))}
+      </ol>
+    </section>
+
+    <section aria-labelledby="seguranca">
+      <div class="section-head">
+        <h2 id="seguranca">Cybersecurity</h2>
+        <p>Como cada sistema funciona por dentro e, depois, como testá-lo.</p>
+      </div>
+      <div class="tracks">
+        {cybersecurity.children.map((track) => (
+          <div>
+            <h3><a href={track.href}>{track.label}</a></h3>
+            <ul>
+              {track.children.filter((topic) => topic.children.length > 0).map((topic) => (
+                <li><a href={topic.href}>{topic.label}</a></li>
+              ))}
+            </ul>
+          </div>
+        ))}
+      </div>
+    </section>
+
+    <section aria-labelledby="blog">
+      <div class="section-head">
+        <h2 id="blog">Do blog</h2>
+        <p><a href="/blog">Ver todos os posts</a></p>
+      </div>
+      <PostList posts={posts} headingLevel="h3" />
+    </section>
+
+    <section aria-labelledby="desenhos">
+      <div class="section-head">
+        <h2 id="desenhos">Desenhos</h2>
+        <p><a href="/art">Ver o mural completo</a></p>
+      </div>
+      <a class="strip" href="/art" tabindex="-1" aria-hidden="true">
+        {drawings.map((drawing) => <Image src={drawing} alt="" width={480} height={640} fit="cover" sizes="(min-width: 48rem) 22vw, 45vw" />)}
+      </a>
+    </section>
+  </div>
+</Base>
+
+<style>
+  .hero {
+    display: grid;
+    background: var(--wash);
+  }
+
+  .intro {
+    align-self: center;
+    padding: clamp(2.5rem, 7vw, 6rem) var(--gutter);
+    padding-left: max(var(--gutter), calc((100vw - 76rem) / 2 + var(--gutter)));
+  }
+
+  h1 {
+    max-width: 13em;
+    font-size: clamp(2.5rem, 1.4rem + 4.4vw, 5rem);
+    letter-spacing: -0.04em;
+    line-height: 0.98;
+  }
+
+  .intro > p {
+    max-width: 30em;
+    margin-top: 1.5rem;
+    font-family: var(--font-body);
+    font-size: 1.2rem;
+    line-height: 1.6;
+  }
+
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.75rem;
+  }
+
+  .actions a {
+    font-family: var(--font-ui);
+    font-weight: 600;
+  }
+
+  .primary {
+    display: inline-flex;
+    align-items: center;
+    min-height: 3.25rem;
+    padding-inline: 1.5rem;
+    border-radius: 6px;
+    background: var(--accent);
+    color: var(--paper);
+    text-decoration: none;
+  }
+
+  .primary:hover {
+    background: var(--ink);
+  }
+
+  .painting {
+    min-height: 20rem;
+  }
+
+  .painting :global(img) {
+    display: block;
+    width: 100%;
+    height: 100%;
+    max-height: 26rem;
+    object-fit: cover;
+    object-position: 50% 45%;
+  }
+
+  @media (min-width: 56rem) {
+    .hero {
+      grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+      min-height: min(44rem, calc(100dvh - var(--header)));
+    }
+
+    .painting {
+      position: relative;
+    }
+
+    .painting :global(img) {
+      position: absolute;
+      inset: 0;
+      max-height: none;
+    }
+  }
+
+  .page {
+    max-width: 76rem;
+    margin-inline: auto;
+    padding-inline: var(--gutter);
+  }
+
+  .page > section {
+    margin-top: clamp(4rem, 8vw, 7rem);
+  }
+
+  .section-head {
+    margin-bottom: 2rem;
+  }
+
+  h2 {
+    font-size: clamp(2rem, 1.5rem + 2vw, 3rem);
+    letter-spacing: -0.03em;
+  }
+
+  .section-head p {
+    margin-top: 0.4rem;
+    color: var(--muted);
+    font-size: 1.15rem;
+  }
+
+  .chapters {
+    padding: 0;
+    list-style: none;
+    counter-reset: chapter;
+  }
+
+  .chapters li {
+    position: relative;
+    display: grid;
+    gap: 0.15rem 2rem;
+    padding: 1.1rem 0 1.1rem 3.5rem;
+    border-top: 1px solid var(--line);
+    counter-increment: chapter;
+  }
+
+  .chapters li::before {
+    content: counter(chapter);
+    position: absolute;
+    left: 0;
+    top: 0.75rem;
+    color: var(--accent);
+    font-size: 1.75rem;
+    font-weight: 700;
+  }
+
+  .chapters a {
+    font-size: 1.35rem;
+    font-weight: 700;
+    text-decoration: none;
+  }
+
+  .chapters a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  .chapters li:hover a {
+    color: var(--accent);
+  }
+
+  .chapters span {
+    color: var(--muted);
+  }
+
+  @media (min-width: 56rem) {
+    .chapters li {
+      grid-template-columns: 22rem 1fr;
+      align-items: baseline;
+    }
+  }
+
+  .tracks {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+    gap: 2.5rem 4rem;
+  }
+
+  h3 {
+    padding-bottom: 0.6rem;
+    border-bottom: 3px solid var(--ink);
+    font-size: 1.6rem;
+  }
+
+  h3 a {
+    text-decoration: none;
+  }
+
+  .tracks ul {
+    padding: 0;
+    list-style: none;
+  }
+
+  .tracks li a {
+    display: block;
+    padding-block: 0.6rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 1.1rem;
+    text-decoration: none;
+  }
+
+  .tracks a:hover {
+    color: var(--accent);
+  }
+
+  .strip {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+  }
+
+  .strip :global(img) {
+    width: 100%;
+    height: auto;
+    border-radius: 3px;
+  }
+
+  @media (max-width: 47.99rem) {
+    .strip {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+</style>
+
+<script>
+  const saved = localStorage.getItem('last-read');
+  if (saved) {
+    const { href, title } = JSON.parse(saved);
+    const line = document.querySelector<HTMLElement>('.resume')!;
+    const link = line.querySelector('a')!;
+    link.href = href;
+    link.textContent = title;
+    line.hidden = false;
+  }
+</script>

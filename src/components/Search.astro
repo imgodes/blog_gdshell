@@ -1,0 +1,183 @@
+<dialog id="search" aria-label="Buscar no site">
+  <form method="dialog" role="search">
+    <input type="search" name="q" placeholder="Buscar em posts e capítulos…" aria-label="Buscar" autocomplete="off" spellcheck="false" />
+    <button type="submit" value="close">Fechar</button>
+  </form>
+  <p class="status" role="status" aria-live="polite"></p>
+  <ol></ol>
+</dialog>
+
+<style>
+  dialog {
+    width: min(42rem, calc(100vw - 2rem));
+    max-height: min(38rem, 80dvh);
+    margin: 10dvh auto auto;
+    padding: 0;
+    overflow: hidden auto;
+    overscroll-behavior: contain;
+    border: 1px solid var(--line);
+    border-radius: 8px;
+    background: var(--raised);
+    color: var(--ink);
+  }
+
+  dialog::backdrop {
+    background: rgb(10 25 35 / 0.55);
+  }
+
+  form {
+    position: sticky;
+    top: 0;
+    display: flex;
+    background: var(--raised);
+    border-bottom: 1px solid var(--line);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    padding: 1.1rem 1.25rem;
+    border: 0;
+    background: none;
+    font-size: 1.2rem;
+  }
+
+  input:focus-visible {
+    outline: none;
+  }
+
+  form:focus-within {
+    border-bottom-color: var(--accent);
+    box-shadow: 0 1px var(--accent);
+  }
+
+  button {
+    padding-inline: 1.25rem;
+    border: 0;
+    background: none;
+    color: var(--muted);
+  }
+
+  .status {
+    padding: 1rem 1.25rem;
+    color: var(--muted);
+  }
+
+  .status:empty {
+    display: none;
+  }
+
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  dialog :global(li a) {
+    display: block;
+    padding: 0.9rem 1.25rem;
+    border-bottom: 1px solid var(--line);
+    text-decoration: none;
+  }
+
+  dialog :global(li a:hover),
+  dialog :global(li a:focus-visible) {
+    background: var(--wash);
+    outline: none;
+  }
+
+  dialog :global(li strong) {
+    display: block;
+    font-size: 1.1rem;
+  }
+
+  dialog :global(li p) {
+    color: var(--muted);
+    font-size: 0.95rem;
+  }
+
+  dialog :global(mark) {
+    background: none;
+    color: var(--accent);
+    font-weight: 700;
+  }
+</style>
+
+<script>
+  const dialog = document.querySelector<HTMLDialogElement>('#search')!;
+  const input = dialog.querySelector('input')!;
+  const list = dialog.querySelector('ol')!;
+  const status = dialog.querySelector<HTMLElement>('.status')!;
+
+  let engine: Promise<any> | undefined;
+  const loadEngine = () => (engine ??= import(/* @vite-ignore */ new URL('/pagefind/pagefind.js', location.origin).href));
+
+  function open() {
+    dialog.showModal();
+    input.select();
+    loadEngine().catch(() => {
+      engine = undefined;
+      status.textContent = 'O índice de busca ainda não existe. Rode "npm run build" uma vez para criá-lo.';
+    });
+  }
+
+  async function search() {
+    const query = input.value.trim();
+    if (!query) {
+      list.replaceChildren();
+      status.textContent = '';
+      return;
+    }
+    const pagefind = await loadEngine();
+    const response = await pagefind.debouncedSearch(query, {}, 150);
+    if (!response) return; // já existe uma busca mais nova
+    const results = await Promise.all(response.results.slice(0, 12).map((result: any) => result.data()));
+    if (input.value.trim() !== query) return;
+    status.textContent = results.length ? '' : `Nada encontrado para “${query}”. Tente outra palavra.`;
+    list.replaceChildren(
+      ...results.map((result) => {
+        const item = document.createElement('li');
+        const link = document.createElement('a');
+        const title = document.createElement('strong');
+        const excerpt = document.createElement('p');
+        link.href = result.url;
+        title.textContent = result.meta.title;
+        excerpt.innerHTML = result.excerpt; // o Pagefind já escapa o HTML e só deixa <mark>
+        link.append(title, excerpt);
+        item.append(link);
+        return item;
+      }),
+    );
+  }
+
+  input.addEventListener('input', () => search().catch(() => {}));
+
+  dialog.addEventListener('keydown', (event) => {
+    const links = [...list.querySelectorAll('a')];
+    const current = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (event.key === 'Enter' && document.activeElement === input) {
+      event.preventDefault();
+      links[0]?.click();
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      links[Math.min(current + 1, links.length - 1)]?.focus();
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault();
+      (current > 0 ? links[current - 1] : input).focus();
+    }
+  });
+
+  dialog.addEventListener('click', (event) => {
+    if (event.target === dialog) dialog.close();
+  });
+
+  document.querySelectorAll('[data-open-search]').forEach((button) => button.addEventListener('click', open));
+  document.addEventListener('keydown', (event) => {
+    if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+      event.preventDefault();
+      if (!dialog.open) open();
+    }
+  });
+  if (/Mac|iPhone|iPad/.test(navigator.platform)) {
+    document.querySelectorAll('[data-shortcut]').forEach((key) => (key.textContent = '⌘ K'));
+  }
+</script>

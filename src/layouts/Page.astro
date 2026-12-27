@@ -1,0 +1,17 @@
+---
+import Base from './Base.astro';
+
+const { title, description } = Astro.props.frontmatter;
+---
+
+<Base title={title} description={description}>
+  <article data-pagefind-body>
+    <h1>{title}</h1>
+    <div class="prose"><slot /></div>
+  </article>
+</Base>
+
+<style>
+  article { max-width: 50rem; margin-inline: auto; padding: 4rem var(--gutter) 0; }
+  h1 { margin-bottom: 2rem; font-size: clamp(2.5rem, 2rem + 3vw, 4rem); letter-spacing: -0.035em; }
+</style>

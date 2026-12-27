@@ -1,0 +1,6 @@
+---
+import SmartImage from './SmartImage.astro';
+const { cardImageUrl, alt = '' } = Astro.props;
+---
+
+<SmartImage src={cardImageUrl} alt={alt} class="card-image" />

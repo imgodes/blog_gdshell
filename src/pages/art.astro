@@ -1,0 +1,39 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import Base from '../layouts/Base.astro';
+import { asset } from '../lib/images';
+
+const drawings = (await getCollection('desenhos')).sort((a, b) => a.data.ordem - b.data.ordem);
+---
+
+<Base title="Desenhos" description="Mural de desenhos em grafite, nanquim e cor.">
+  <div class="page">
+    <h1>Desenhos</h1>
+    <div class="mural" data-gallery>
+      {
+        drawings.map(({ id, data }, i) => (
+          <figure>
+            <button type="button" aria-label={`Ampliar: ${data.alt}`}>
+              <Image src={asset(`/img/art/${id}`)} alt={data.alt} sizes="(min-width: 64rem) 30vw, (min-width: 40rem) 45vw, 100vw" loading={i < 3 ? 'eager' : 'lazy'} />
+            </button>
+            {data.titulo && <figcaption>{data.titulo}</figcaption>}
+          </figure>
+        ))
+      }
+    </div>
+  </div>
+</Base>
+
+<style>
+  .page { padding: 4rem var(--gutter) 0; }
+  h1 { font-size: clamp(2.5rem, 2rem + 3vw, 4rem); letter-spacing: -0.035em; }
+
+  .mural { columns: 3 18rem; column-gap: 1.25rem; margin-top: 2.5rem; }
+  figure { margin: 0 0 1.25rem; break-inside: avoid; }
+
+  button { display: block; width: 100%; padding: 0; border: 0; background: none; cursor: zoom-in; }
+  button :global(img) { display: block; width: 100%; height: auto; border-radius: 3px; }
+  button:hover :global(img) { outline: 3px solid var(--accent); }
+  figcaption { margin-top: 0.4rem; color: var(--muted); }
+</style>

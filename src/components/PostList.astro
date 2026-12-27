@@ -1,0 +1,109 @@
+---
+import { Image } from 'astro:assets';
+import { formatDate, isoDate, type Post } from '../lib/blog';
+import { asset } from '../lib/images';
+
+interface Props {
+  posts: Post[];
+  headingLevel?: 'h2' | 'h3';
+}
+const { posts, headingLevel: Heading = 'h2' } = Astro.props;
+---
+
+<ol>
+  {
+    posts.map(({ id, data, date, excerpt }) => (
+      <li>
+        <article>
+          <div class="text">
+            <Heading>
+              <a href={`/blog/${id}`}>{data.title}</a>
+            </Heading>
+            <p class="meta">
+              <time datetime={isoDate(date)}>{formatDate(date)}</time>
+              {data.draft && <span class="draft">Rascunho</span>}
+            </p>
+            {excerpt && <p class="excerpt">{excerpt}</p>}
+          </div>
+          {data.image && (
+            <Image src={asset(data.image)} alt="" width={640} height={400} fit="cover" sizes="(min-width: 48rem) 20rem, 100vw" />
+          )}
+        </article>
+      </li>
+    ))
+  }
+</ol>
+
+<style>
+  ol {
+    padding: 0;
+    list-style: none;
+  }
+
+  li {
+    border-top: 1px solid var(--line);
+  }
+
+  article {
+    position: relative;
+    display: grid;
+    gap: 1.25rem 3rem;
+    padding-block: 2rem;
+  }
+
+  h2,
+  h3 {
+    font-size: clamp(1.5rem, 1.3rem + 0.9vw, 2rem);
+  }
+
+  a {
+    text-decoration: none;
+  }
+
+  a::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+  }
+
+  article:hover a {
+    color: var(--accent);
+  }
+
+  .meta {
+    margin-top: 0.4rem;
+    color: var(--muted);
+  }
+
+  .excerpt {
+    display: -webkit-box;
+    max-width: 36em;
+    margin-top: 0.8rem;
+    overflow: hidden;
+    font-family: var(--font-body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 3;
+  }
+
+  article :global(img) {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 16 / 10;
+    object-fit: cover;
+    border-radius: 4px;
+  }
+
+  @media (min-width: 48rem) {
+    article:has(:global(img)) {
+      grid-template-columns: 1fr 18rem;
+    }
+  }
+
+  @media (max-width: 47.99rem) {
+    article :global(img) {
+      order: -1;
+    }
+  }
+</style>
