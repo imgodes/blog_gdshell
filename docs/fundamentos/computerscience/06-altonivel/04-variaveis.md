@@ -43,14 +43,14 @@ printf("O valor de pontos é: %d\n", pontos);
 
 O `%d` é substituído pelo valor da variável `pontos` na hora da exibição, resultando em `O valor de pontos é: 27`.
 
-Para visualizar o endereço de memória de uma variável, usamos o especificador `%x`, que exibe o valor em hexadecimal, e o operador `&` antes do nome da variável, que retorna o endereço de memória onde ela está armazenada:
+Para visualizar o endereço de memória de uma variável, usamos o especificador `%p`, que exibe um endereço em hexadecimal, e o operador `&` antes do nome da variável, que retorna o endereço de memória onde ela está armazenada:
 
 ```c
 int pontos = 27;
-printf("pontos tem o valor %d e está armazenada no endereço 0x%08x\n", pontos, &pontos);
+printf("pontos tem o valor %d e está armazenada no endereço %p\n", pontos, &pontos);
 ```
 
-O `0x%08x` formata o endereço como hexadecimal com 8 dígitos, que é a convenção usada para representar endereços de memória.
+O `%p` vem de *pointer*, ponteiro em inglês, e mostra o endereço completo, já com o `0x` na frente. Em um computador de 64 bits, é comum ver endereços com 12 dígitos.
 
 ### Projeto: Examinando variáveis
 
@@ -64,8 +64,8 @@ int main() {
 	int pontos = 27;
 	int ano = 2026;
 
-	printf("ponto tem o valor %d e está armazenada no endereco 0x%08x\n", pontos, &pontos);
-	printf("ano tem o valor %d e está armazenada no endereco 0x%08x\n", ano, &ano);
+	printf("pontos tem o valor %d e está armazenada no endereço %p\n", pontos, &pontos);
+	printf("ano tem o valor %d e está armazenada no endereço %p\n", ano, &ano);
 
 	raise(SIGINT);
 
@@ -89,8 +89,8 @@ Uma vez que o programa tenha funcionado, teremos uma saída semelhante à seguin
 
 ```
 $ ./variaveis
-ponto tem o valor 27 e está armazenada no endereco 0xe403f69c
-ano tem o valor 2026 e está armazenada no endereco 0xe403f698
+pontos tem o valor 27 e está armazenada no endereço 0x7ffdf9aa1a30
+ano tem o valor 2026 e está armazenada no endereço 0x7ffdf9aa1a34
 ```
 
 Observe que, como ambos são inteiros, o compilador GCC reservou 32 bits, ou 4 bytes, da memória para armazenar cada valor. Sabemos disso pois existem 4 bytes de diferença de um endereço para o outro.

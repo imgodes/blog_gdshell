@@ -102,9 +102,12 @@ Para conseguir cumprir este exercício é necessário ter feito o projeto de exa
 int main() {
 	int pontos = 27;
 	int ano = 2026;
+	void * dados = malloc(512);
 
-  void * dados = malloc(512);
-  printf("dados tem o valor 0x%08x e está armazenada no endereço 0x%08x\n", dados, &dados);
+	printf("pontos tem o valor %d e está armazenada no endereço %p\n", pontos, &pontos);
+	printf("ano tem o valor %d e está armazenada no endereço %p\n", ano, &ano);
+	printf("dados tem o valor %p e está armazenada no endereço %p\n", dados, &dados);
+
 	raise(SIGINT);
 
 	return 0;
@@ -127,20 +130,23 @@ info proc mappings
 A saída vai mostrar o mapa completo de memória do processo. Procure as linhas marcadas com `[heap]` e `[stack]`:
 
 ```
-0x0000000000404000 0x0000000000425000   [heap]
-0x00007ffffffdd000 0x00007ffffffff000   [stack]
+    Start Addr           End Addr       Size     Offset  Perms  objfile
+0x555555559000     0x55555557a000    0x21000        0x0  rw-p   [heap]
+0x7ffffffdd000     0x7ffffffff000    0x22000        0x0  rw-p   [stack]
 ```
 
 Agora compare com os endereços que o programa imprimiu:
 
 ```
-ponto  = 27    => 0xffffd6cc
-ano    = 2026  => 0xffffd6c8
-dados  = 0x00404420 => 0xffffd6c0
+pontos tem o valor 27 e está armazenada no endereço 0x7fffffffd568
+ano tem o valor 2026 e está armazenada no endereço 0x7fffffffd56c
+dados tem o valor 0x5555555592a0 e está armazenada no endereço 0x7fffffffd570
 ```
 
-`ponto` e `ano` estão dentro do range da stack (`0x7ffffffdd000` a `0x7ffffffff000`), confirmando que variáveis locais vivem na stack. Observe também que `ponto` foi declarada primeiro e ficou no endereço maior (`0xffffd6cc`), enquanto `ano` foi declarada depois e ficou em um endereço menor (`0xffffd6c8`). A diferença entre os dois é de 4 bytes, exatamente o tamanho de um `int`. A pilha cresceu para baixo, exatamente como descrevemos.
+`pontos` e `ano` estão dentro do range da stack (`0x7ffffffdd000` a `0x7ffffffff000`), confirmando que variáveis locais vivem na stack. A diferença entre os dois é de 4 bytes, exatamente o tamanho de um `int`.
 
-`dados` é diferente. O valor que ela guarda, `0x00404420`, está dentro do range do heap (`0x404000` a `0x425000`). Isso acontece porque usamos `malloc` para alocá-la, que reserva memória no heap. Note que o endereço onde a variável `dados` em si está armazenada (`0xffffd6c0`) ainda é da stack, o que está na stack é o ponteiro, e o que esse ponteiro aponta é que está no heap.
+Agora observe uma coisa curiosa. `pontos` foi declarada primeiro, mas ficou no endereço menor (`0x7fffffffd568`), enquanto `ano` ficou no maior (`0x7fffffffd56c`). Mas a pilha não crescia para baixo? Cresce, só que a cada chamada de função. O espaço para as variáveis de uma mesma função é reservado de uma vez, e quem escolhe a ordem delas ali dentro é o compilador. No seu computador, a ordem pode ser outra.
+
+`dados` é diferente. O valor que ela guarda, `0x5555555592a0`, está dentro do range do heap (`0x555555559000` a `0x55555557a000`). Isso acontece porque usamos `malloc` para alocá-la, que reserva memória no heap. Note que o endereço onde a variável `dados` em si está armazenada (`0x7fffffffd570`) ainda é da stack, o que está na stack é o ponteiro, e o que esse ponteiro aponta é que está no heap.
 
 Isso demonstra na prática a diferença entre stack e heap, variáveis locais vão automaticamente para a stack, enquanto memória alocada manualmente com `malloc` vai para o heap.
