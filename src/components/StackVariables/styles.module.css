@@ -4,6 +4,10 @@
   animation: none;
 }
 
+.plain {
+  font-family: var(--font-ui);
+}
+
 /* Espaço que ainda não foi reservado, ou que já foi devolvido */
 .free,
 .outside {

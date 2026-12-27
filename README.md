@@ -49,7 +49,7 @@ O `index.md` é a página da pasta, e a lista de subpáginas aparece nela sozinh
 
 **`.md` ou `.mdx`?** Use `.md` para tudo. Só renomeie para `.mdx` quando usar componentes:
 `<Tabs>`, `<Stepper>`, `<Columns>`, `<Card>`, `<Timeline>`, `<Figure>`, `<ImageOnClick>`, `<Slides>`, `<Slide>`,
-`<CpuCycle>`, `<CpuFactorial>`, `<StackVariables>` e as cenas do fio (`<ConventionScene>`, `<LevelsScene>`, `<SwitchScene>`, `<VoltageScene>`).
+`<CpuCycle>`, `<CpuFactorial>`, `<StackTasks>`, `<StackVariables>` e as cenas do fio (`<ConventionScene>`, `<LevelsScene>`, `<SwitchScene>`, `<VoltageScene>`).
 Não precisa importar nada, e o build avisa se você esquecer de renomear.
 Exemplos em `docs/fundamentos/featuresmd` (visíveis no `npm run dev`).
 

@@ -5,10 +5,20 @@ import base from '../CpuAnimation/styles.module.css';
 import styles from './styles.module.css';
 
 /*
- * code:      linhas do programa
+ * Também é o desenho de StackTasks.
+ *
+ * code:      linhas da lista à esquerda. Com view.notes, cada uma ganha uma nota embaixo, e a que tem nota
+ *            null fica em branco
  * addresses: endereços da pilha, da base para o topo
+ * pointer:   as duas linhas do nome da seta
+ * hint:      aviso acima da pilha, no espaço que layout.slots.headroom reserva
+ * plain:     usa a letra da interface, para textos que não são código
+ * Uma viagem vai da linha para a pilha, ou volta para a linha quando tem back.
  */
-export default function Stack({layout, className, code, addresses, frame, view, active, stage, step, duration}) {
+export default function Stack({
+  layout, className, code, codeTitle = 'código', addresses, pointer: pointerName = ['ponteiro', 'de pilha'], hint, plain,
+  frame, view, active, stage, step, duration,
+}) {
   const {viewBox, code: program, slots, pointer} = layout;
   const lineY = (line) => program.y + program.rowHeight * (line + 0.5);
   const slotY = (slot) => slots.bottom - slots.rowHeight * (slot + 0.5);
@@ -20,27 +30,36 @@ export default function Stack({layout, className, code, addresses, frame, view, 
     ? slotY(addresses.length)
     : view.used === 0 ? slots.bottom : slotY(view.used - 1);
 
-  const parcels = stage === null ? [] : frame.stages[stage].trips.map(({line, slot, value}) => ({
-    value,
-    key: `${step}-${stage}`,
-    points: [[program.x + program.width - 30, lineY(line)], [right - 34, slotY(slot)]],
-  }));
+  const parcels = stage === null ? [] : frame.stages[stage].trips.map(({line, slot, value, back}) => {
+    const points = [[program.x + program.width - 30, lineY(line)], [right - 34, slotY(slot)]];
+    return {value, key: `${step}-${stage}`, points: back ? points.reverse() : points};
+  });
+  const font = plain && styles.plain;
 
   return (
     <svg className={clsx(base.diagram, className)} viewBox={`0 0 ${viewBox.join(' ')}`} aria-hidden="true">
-      <text className={base.title} x={program.x} y={program.y - 14}>código</text>
-      {code.map((text, line) => (
-        <g key={text}>
-          <rect
-            className={clsx(base.box, frame.line === line && base.active)}
-            x={program.x} y={program.y + program.rowHeight * line + 2}
-            width={program.width} height={program.rowHeight - 4} rx={4}
-          />
-          <text className={clsx(base.value, styles.still)} x={program.x + 12} y={lineY(line) + 1}>{text}</text>
-        </g>
-      ))}
+      <text className={base.title} x={program.x} y={program.y - 14}>{codeTitle}</text>
+      {code.map((text, line) => {
+        const note = view.notes?.[line];
+        const blank = note === null;
+        return (
+          <g key={text}>
+            <rect
+              className={clsx(base.box, blank && styles.free, frame.line === line && base.active)}
+              x={program.x} y={program.y + program.rowHeight * line + 2}
+              width={program.width} height={program.rowHeight - 4} rx={4}
+            />
+            {!blank && (
+              <text className={clsx(base.value, styles.still, font)} x={program.x + 12} y={lineY(line) + (note ? -8 : 1)}>
+                {text}
+              </text>
+            )}
+            {note && <text className={base.label} x={program.x + 12} y={lineY(line) + 11}>{note}</text>}
+          </g>
+        );
+      })}
 
-      <text className={base.title} x={slots.x} y={top - slots.rowHeight - 14}>stack (pilha)</text>
+      <text className={base.title} x={slots.x} y={top - slots.headroom - 14}>stack (pilha)</text>
       {view.overflow ? (
         <>
           <rect
@@ -50,7 +69,7 @@ export default function Stack({layout, className, code, addresses, frame, view, 
           <text className={base.label} x={slots.x + 12} y={slotY(addresses.length) + 1}>sem espaço</text>
         </>
       ) : (
-        <text className={base.label} x={slots.x} y={top - 14}>↑ endereços menores</text>
+        <text className={base.label} x={slots.x} y={top - 14}>{hint}</text>
       )}
 
       {addresses.map((address, slot) => {
@@ -67,7 +86,7 @@ export default function Stack({layout, className, code, addresses, frame, view, 
             {cell && (
               <g className={clsx(styles.cell, !reserved && styles.old)}>
                 <text className={base.label} x={slots.x + slots.nameX} y={slotY(slot) + 1}>{cell.name}</text>
-                <Value x={right - 14} y={slotY(slot) + 1} textAnchor="end">{String(cell.value)}</Value>
+                <Value className={font} x={right - 14} y={slotY(slot) + 1} textAnchor="end">{String(cell.value)}</Value>
               </g>
             )}
           </g>
@@ -80,8 +99,8 @@ export default function Stack({layout, className, code, addresses, frame, view, 
       <g className={styles.pointer} style={{transform: `translateY(${pointerY}px)`}}>
         <path className={clsx(styles.arrow, active.includes('pointer') && styles.arrowActive)}
           d={`M${pointer.textX - 6} 0H${pointer.x}m6 -5l-6 5l6 5`} />
-        <text className={base.label} x={pointer.textX} y={-7}>ponteiro</text>
-        <text className={base.label} x={pointer.textX} y={8}>de pilha</text>
+        <text className={base.label} x={pointer.textX} y={-7}>{pointerName[0]}</text>
+        <text className={base.label} x={pointer.textX} y={8}>{pointerName[1]}</text>
       </g>
 
       {parcels.map(({key, points, value}) => (

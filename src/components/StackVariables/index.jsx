@@ -16,7 +16,7 @@ export default function StackVariables() {
       wide={WIDE}
       narrow={NARROW}
       Diagram={Stack}
-      diagram={{code: getCode(count), addresses: ADDRESSES}}
+      diagram={{code: getCode(count), addresses: ADDRESSES, hint: '↑ endereços menores'}}
       choice={{
         legend: 'Variáveis',
         options: COUNTS.map((value) => [value, value]),
