@@ -536,7 +536,8 @@ button {
   padding-block: 0.25em;
 }
 
-.prose .mermaid {
+/* O svg do mermaid também tem a classe .mermaid, por isso o div. */
+.prose div.mermaid {
   padding: 1rem;
   overflow-x: auto;
   border: 1px solid var(--line);
@@ -547,7 +548,7 @@ button {
 
 .prose .mermaid svg {
   display: block;
-  margin-inline: auto;
+  margin: 0 auto;
 }
 
 /* ---------- avisos ---------- */
