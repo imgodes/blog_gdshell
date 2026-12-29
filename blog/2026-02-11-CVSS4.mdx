@@ -8,13 +8,13 @@ draft: true
 import Tabs from '@theme/Tabs';
 import TabItem from '@theme/TabItem';
 
-# Intrudução ao CVSS
+# Introdução ao CVSS
 
 O Common Vulnerability Scoring System (CVSS) é um padrão aberto mantido pelo FIRST [^1] (Forum of Incident Response and Security Teams) para avaliar a severidade de vulnerabilidades.
 
 <!-- truncate -->
 
-Ele tenta responder a pergunta:
+Ele tenta responder à pergunta:
 
 > "O quão grave é essa vulnerabilidade, de forma padronizada?"
 
@@ -72,7 +72,8 @@ No CVSS 3.x tínhamos:
 No CVSS 4.0, o modelo foi expandido para separar impacto em:
 - Impacto no sistema vulnerável
 - Impacto em sistemas subsequentes
-- Isso resolve um problema clássico:
+
+Isso resolve um problema clássico:
 
 :::tip
 Uma vulnerabilidade pode ter impacto limitado no sistema vulnerável, mas permitir pivoting e impacto muito maior em sistemas conectados.
@@ -101,7 +102,7 @@ Essas métricas são extremamente relevantes em ambientes industriais e OT.
 
 ## Resumo - TL;TR (Too Lazy To Read)
   
-Se estiver com pressa, de uma olhada nessa tabela:
+Se estiver com pressa, dê uma olhada nessa tabela:
 
 | Grupo de Métricas | O que representa | O que mede na prática | Impacta o score final? |
 |-------------------|------------------|------------------------|-------------------------|
@@ -128,7 +129,7 @@ Ele é dividido em dois conjuntos, Exploitability e Impact. Clique nas abas abai
     Essas métricas descrevem as características do que está vulnerável, chamado formalmente de sistema vulnerável.
   </TabItem>
   <TabItem value="Impact" label="Impact">
-    Reflete as consequências diretas de uma exploração bem-sucedida. O impacto pode ser, no próprio sistema vulnerável, ou em sistemas subsequentes.
+    Reflete as consequências diretas de uma exploração bem-sucedida. O impacto pode ser no próprio sistema vulnerável ou em sistemas subsequentes.
     
     O sistema vulnerável normalmente é um software, sistema operacional, módulo, driver ou até um dispositivo de hardware.
     
@@ -141,7 +142,7 @@ A separação entre impacto no sistema vulnerável e impacto em sistemas subsequ
 ### Threat Metric Group
 O grupo Threat representa fatores relacionados à ameaça que podem mudar ao longo do tempo, mas não necessariamente variam entre ambientes.
 
-Por exemplo, se existe exploit publicado, o score tende a ser maior do que uma vulnerabilidade cuja o exploit é desconhecido.
+Por exemplo, se existe exploit publicado, o score tende a ser maior do que o de uma vulnerabilidade cujo exploit é desconhecido.
 
 Essas métricas são dinâmicas e podem evoluir conforme o cenário de ameaças muda.
 
@@ -158,7 +159,7 @@ Uma mesma vulnerabilidade pode ter impacto diferente dependendo do contexto orga
 ### Supplemental Metric Group
 O grupo Supplemental fornece contexto adicional sobre a vulnerabilidade.
 - Não impactam diretamente o score final do CVSS
-- São definidas pelo consumidor (organização que está avaliando)
+- São fornecidas por quem avalia a vulnerabilidade, normalmente o fabricante, e o consumidor decide o peso de cada uma
 
 A organização pode decidir o peso que dará a essas informações em seu próprio processo de análise de risco. Essas métricas servem para comunicar características adicionais, mas não alteram o cálculo matemático padrão.
 
@@ -182,7 +183,7 @@ Na próxima seção, vamos dissecar exatamente o que significa Confidentiality s
 ## Impacto no CVSS 4.0: Confidentiality, Integrity e Availability
 
 :::danger
-Eu traduzi e resumi de acordo com a minha interpretação do que é importante, caso queira consulte o site oficial [aqui](https://www.first.org/cvss/v4.0/specification-document).
+Eu traduzi e resumi de acordo com a minha interpretação do que é importante, caso queira, consulte o site oficial [aqui](https://www.first.org/cvss/v4.0/specification-document).
 :::
 
 No CVSS 4.0, as métricas de impacto são divididas entre **Sistema Vulnerável** (VC, VI, VA) e **Sistema Subsequente** (SC, SI, SA).
@@ -203,7 +204,7 @@ Se ainda estiver com pressa:
 
 Mede o impacto na **confidencialidade das informações** gerenciadas pelo sistema afetado.
 
-Confidencialidade significa restringir acesso e divulgação de informações apenas a usuários autorizados, impedindo acesso ou exposição à não autorizados.
+Confidencialidade significa restringir acesso e divulgação de informações apenas a usuários autorizados, impedindo acesso ou exposição a não autorizados.
 
 ### High (H)
 - Perda total de confidencialidade.
@@ -238,7 +239,7 @@ Integridade está relacionada à confiabilidade e veracidade dos dados.
 
 ### High (H)
 - Perda total de integridade.
-- O atacante pode modificar qualquer ou todos os arquivos protegidos.
+- O atacante pode modificar qualquer um ou todos os arquivos protegidos.
 - Ou modificar alguns arquivos cuja alteração cause consequência direta e grave.
 
 ### Low (L)
@@ -260,7 +261,7 @@ Mede o impacto na **disponibilidade do sistema afetado**.
 
 Diferente de C e I, que tratam de dados, essa métrica avalia a disponibilidade do sistema em si (serviços web, banco de dados, e-mail, etc.).
 
-Ataques que consomem, largura de banda, CPU, memória, espaço em disco, impactam disponibilidade.
+Ataques que consomem largura de banda, CPU, memória ou espaço em disco impactam disponibilidade.
 
 ### High (H)
 - Perda total de disponibilidade.
